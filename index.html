@@ -7,8 +7,8 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 	<meta name="description" content="Zach Smith: restaurant and operations leader. Owner-operator, assistant general manager, and engineer who builds the systems his teams run on." />
 	<meta name="theme-color" content="#1e1b18" />
-	<link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
-	<link rel="stylesheet" href="assets/css/site.css" />
+	<link rel="stylesheet" href="assets/css/fontawesome-all.min.css?v=3" />
+	<link rel="stylesheet" href="assets/css/site.css?v=3" />
 	<link rel="icon" type="image/png" href="images/thumbsUpIcon.png">
 	<!-- Google tag (gtag.js) -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-VYPRV77GD7"></script>
@@ -175,21 +175,41 @@
 				</div>
 
 				<div class="reviews">
-					<h3 class="reviews-title">What guests have said</h3>
+					<div class="reviews-head">
+						<p class="eyebrow">Guest reviews</p>
+						<h3 class="reviews-title">What guests have said</h3>
+						<p>Verbatim from diner reviews on OpenTable.</p>
+					</div>
 					<div class="reviews-grid">
-						<figure class="review">
+						<figure class="review review-featured">
+							<div class="review-top"><span class="stars" role="img" aria-label="5 out of 5 stars"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></span><ul class="ratings" aria-label="Ratings"><li>Overall <b>5</b></li><li>Food <b>5</b></li><li>Service <b>5</b></li><li>Ambience <b>5</b></li></ul></div>
 							<blockquote>
 								<p>A marvelous dinner — delectable food and superb service. Our table of four shared the 24-ounce ribeye with a few slices leftover. Perfectly cooked, and the accompanying garlic steak fries were fantastic.</p>
-								<p>Zach was the perfect host. And Louisa was the best waitress we'd had in a decade. Amazingly tuned-in to every detail — refilling water glasses, replenishing silverware, suggesting the perfect dessert — she made an outstanding dinner all the more wonderful.</p>
-								<p>OK, I know I'm gushing about this place. But no apologies. It's the best dining experience we've had in Eastern Washington since … well, maybe ever.</p>
+								<p><strong>Zach</strong> was the perfect host. And Louisa was the best waitress we’d had in a decade. Amazingly tuned-in to every detail — refilling water glasses, replenishing silverware, suggesting the perfect dessert — she made an outstanding dinner all the more wonderful.</p>
+								<p>OK, I know I’m gushing about this place. But no apologies. It’s the best dining experience we’ve had in Eastern Washington since … well, maybe ever.</p>
 							</blockquote>
-							<figcaption>Guest review</figcaption>
+							<figcaption>
+								<span class="avatar" aria-hidden="true">I</span>
+								<span class="who">
+									<span class="name">IrwinFoto</span>
+									<span class="when">Seattle · Dined August 25, 2024</span>
+								</span>
+								<span class="source"><i class="fas fa-check-circle" aria-hidden="true"></i> OpenTable</span>
+							</figcaption>
 						</figure>
 						<figure class="review">
+							<div class="review-top"><span class="stars" role="img" aria-label="5 out of 5 stars"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></span><ul class="ratings" aria-label="Ratings"><li>Overall <b>5</b></li><li>Food <b>5</b></li><li>Service <b>5</b></li><li>Ambience <b>5</b></li></ul></div>
 							<blockquote>
-								<p>I cannot say enough good things about this place. The food was so creative. Full of flavor. The waiter Zach knew the menu and gave us a wonderful experience. Had a wonder discussion with the owner of the Lodge. We cannot wait to go back and stay. Not just eat</p>
+								<p>I cannot say enough good things about this place. The food was so creative. Full of flavor. The waiter <strong>Zach</strong> knew the menu and gave us a wonderful experience. Had a wonder discussion with the owner of the Lodge. We cannot wait to go back and stay. Not just eat</p>
 							</blockquote>
-							<figcaption>Guest review</figcaption>
+							<figcaption>
+								<span class="avatar" aria-hidden="true">J</span>
+								<span class="who">
+									<span class="name">John</span>
+									<span class="when">Seattle · Dined August 3, 2024</span>
+								</span>
+								<span class="source"><i class="fas fa-check-circle" aria-hidden="true"></i> OpenTable</span>
+							</figcaption>
 						</figure>
 					</div>
 				</div>
@@ -241,7 +261,7 @@
 		</section>
 
 		<!-- Connect -->
-		<section class="section alt connect" id="connect">
+		<section class="section connect" id="connect">
 			<div class="wrap">
 				<div class="section-head">
 					<p class="eyebrow">Connect</p>
@@ -249,10 +269,10 @@
 					<p>Hiring for a restaurant, hospitality, or operations role? I’d love to hear about it.</p>
 				</div>
 				<ul class="contact-list">
-					<li><a href="mailto:smithzachwilliam@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i><span><small>Email</small>smithzachwilliam@gmail.com</span></a></li>
-					<li><a href="tel:+14025758225"><i class="fas fa-phone" aria-hidden="true"></i><span><small>Phone</small>(402) 575-8225</span></a></li>
-					<li><a href="https://www.linkedin.com/in/smithenterprises/" target="_blank" rel="noopener"><i class="fab fa-linkedin-in" aria-hidden="true"></i><span><small>LinkedIn</small>linkedin.com/in/smithenterprises</span></a></li>
-					<li><a href="https://github.com/Zach-Smith1" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i><span><small>GitHub</small>github.com/Zach-Smith1</span></a></li>
+					<li><a class="contact-card primary" href="mailto:smithzachwilliam@gmail.com"><span class="ic"><i class="fas fa-envelope" aria-hidden="true"></i></span><span class="txt"><span class="lbl">Email</span><span class="val">smithzachwilliam@gmail.com</span></span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a></li>
+					<li><a class="contact-card" href="tel:+14025758225"><span class="ic"><i class="fas fa-phone" aria-hidden="true"></i></span><span class="txt"><span class="lbl">Phone</span><span class="val">(402) 575-8225</span></span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a></li>
+					<li><a class="contact-card" href="https://www.linkedin.com/in/smithenterprises/" target="_blank" rel="noopener"><span class="ic"><i class="fab fa-linkedin-in" aria-hidden="true"></i></span><span class="txt"><span class="lbl">LinkedIn</span><span class="val">linkedin.com/in/smithenterprises</span></span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a></li>
+					<li><a class="contact-card" href="https://github.com/Zach-Smith1" target="_blank" rel="noopener"><span class="ic"><i class="fab fa-github" aria-hidden="true"></i></span><span class="txt"><span class="lbl">GitHub</span><span class="val">github.com/Zach-Smith1</span></span><i class="fas fa-arrow-right go" aria-hidden="true"></i></a></li>
 				</ul>
 			</div>
 		</section>
