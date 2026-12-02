@@ -134,11 +134,18 @@ p { margin: 0 0 1em; }
 .card li { margin-bottom: .3rem; }
 .card p:last-child { margin-bottom: 0; }
 
-.review-placeholder {
-	margin: 1rem 0 0; padding: .8rem 1rem; border: 2px dashed #c9a27f; border-radius: 10px;
-	background: #fff8ee; color: #7a5a3c; font-size: .9rem;
-}
-.review-placeholder strong { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .2rem; }
+/* ---------- Guest reviews ---------- */
+.reviews { margin-top: 2.5rem; }
+.reviews-title { font-size: 1.3rem; margin-bottom: 1rem; }
+.reviews-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; align-items: start; }
+.review { margin: 0; padding: 1.25rem 1.25rem 1.1rem 1.4rem; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; }
+.review blockquote { margin: 0; }
+.review blockquote p { font-size: 1.02rem; font-style: italic; }
+.review blockquote p:first-child::before { content: "\201C"; }
+.review blockquote p:last-child { margin-bottom: .75rem; }
+.review blockquote p:last-child::after { content: "\201D"; }
+.review figcaption { color: var(--muted); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.review figcaption::before { content: "\2014\00a0"; }
 
 /* ---------- Side projects ---------- */
 .projects { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
@@ -154,17 +161,18 @@ p { margin: 0 0 1em; }
 /* ---------- Connect ---------- */
 .connect { text-align: center; }
 .connect .section-head { margin-left: auto; margin-right: auto; }
-.connect .btn-row { justify-content: center; }
-.connect .btn-ghost { border-color: var(--accent); color: var(--accent); }
-.connect .btn-ghost:hover { background: var(--accent); color: #fff; }
-.social { list-style: none; margin: 1.75rem 0 0; padding: 0; display: flex; justify-content: center; gap: .75rem; }
-.social a {
-	display: inline-flex; align-items: center; justify-content: center;
-	width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
-	color: var(--ink); font-size: 1.2rem; text-decoration: none;
+.contact-list { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: .75rem; grid-template-columns: 1fr; max-width: 48rem; text-align: left; }
+.contact-list li { display: flex; }
+.contact-list a {
+	display: flex; align-items: center; gap: 1rem; min-height: 64px; padding: .8rem 1.1rem;
+	background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+	color: var(--ink); text-decoration: none; font-weight: 600; width: 100%; min-width: 0;
+	transition: border-color .2s, box-shadow .2s, transform .2s;
 }
-.social a:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-.label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.contact-list a:hover { border-color: var(--accent); box-shadow: 0 6px 16px rgba(30, 27, 24, .1); transform: translateY(-2px); color: var(--ink); }
+.contact-list span { min-width: 0; overflow-wrap: break-word; }
+.contact-list i { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(156, 68, 34, .1); color: var(--accent); font-size: 1.05rem; }
+.contact-list small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 
 .site-footer { background: var(--ink); color: #b8aea3; text-align: center; padding: 1.5rem 1.25rem; font-size: .9rem; }
 .site-footer p { margin: 0; }
@@ -173,6 +181,7 @@ p { margin: 0 0 1em; }
 @media (min-width: 640px) {
 	.cards { grid-template-columns: repeat(2, 1fr); }
 	.projects { grid-template-columns: repeat(2, 1fr); }
+	.contact-list { grid-template-columns: repeat(2, 1fr); }
 	.timeline { padding-left: 2rem; }
 	.timeline > li::before { left: calc(-2rem - 7px); }
 }
@@ -183,6 +192,7 @@ p { margin: 0 0 1em; }
 	.cards .card { grid-column: span 2; }
 	.cards .card.wide { grid-column: span 3; }
 	.projects { grid-template-columns: repeat(3, 1fr); }
+	.reviews-grid { grid-template-columns: 1.5fr 1fr; }
 
 	.nav-toggle { display: none; }
 	.site-nav { display: block; position: static; background: none; padding: 0; max-height: none; overflow: visible; }
