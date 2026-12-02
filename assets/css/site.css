@@ -231,7 +231,12 @@ p { margin: 0 0 1em; }
 	.cards .card { grid-column: span 2; }
 	.cards .card.wide { grid-column: span 3; }
 	.projects { grid-template-columns: repeat(3, 1fr); }
-	.reviews-grid { grid-template-columns: 1.3fr 1fr; align-items: stretch; }
+	.reviews-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
+	.review-featured { grid-column: 1 / -1; padding: 2.4rem 2.6rem 1.6rem; }
+	.review-featured blockquote { column-count: 2; column-gap: 3rem; }
+	.review-featured blockquote::before { column-span: all; }
+	.review-featured blockquote p { font-size: 1.12rem; }
+	.review:not(.review-featured) blockquote p { font-size: 1.12rem; line-height: 1.65; }
 
 	.nav-toggle { display: none; }
 	.site-nav { display: block; position: static; background: none; padding: 0; max-height: none; overflow: visible; }
