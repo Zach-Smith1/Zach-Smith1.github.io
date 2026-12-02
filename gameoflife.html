@@ -45,7 +45,7 @@
     <div id="app"></div>
     <script src="gameoflife/bundle.js"></script>
     <script>
-        // Add Back to Portfolio button to the home page after the app loads
+        // Add Back to Home button to the home page after the app loads
         window.addEventListener('DOMContentLoaded', function() {
             // Wait a bit for React to render
             setTimeout(function() {
@@ -54,7 +54,7 @@
                     const backButton = document.createElement('a');
                     backButton.href = 'index.html';
                     backButton.className = 'backToPortfolioButton';
-                    backButton.textContent = '← Back to Portfolio';
+                    backButton.textContent = '← Back to Home';
                     mainOptions.appendChild(backButton);
                 }
             }, 100);

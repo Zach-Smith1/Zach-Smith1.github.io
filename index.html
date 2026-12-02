@@ -1,16 +1,16 @@
-<!DOCTYPE HTML>
-<html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-	<title>Zach Smith - Software Engineer</title>
+	<title>Zach Smith – Restaurant &amp; Operations Leader</title>
 	<meta charset="utf-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-	<link rel="stylesheet" href="assets/css/main.css" />
-	<link rel="icon" type="image/png" href="/images/thumbsUpIcon.png">
-	<noscript>
-		<link rel="stylesheet" href="assets/css/noscript.css" />
-	</noscript>
-	<!-- Google tag end (gtag.js) -->
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<meta name="description" content="Zach Smith: restaurant and operations leader. Owner-operator, assistant general manager, and engineer who builds the systems his teams run on." />
+	<meta name="theme-color" content="#1e1b18" />
+	<link rel="stylesheet" href="assets/css/fontawesome-all.min.css" />
+	<link rel="stylesheet" href="assets/css/site.css" />
+	<link rel="icon" type="image/png" href="images/thumbsUpIcon.png">
+	<!-- Google tag (gtag.js) -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-VYPRV77GD7"></script>
 	<script>
 		window.dataLayer = window.dataLayer || [];
@@ -20,223 +20,253 @@
 		gtag('config', 'G-VYPRV77GD7');
 	</script>
 	<!-- Google tag end -->
-	<script>
-		window.onload = function () {
-			// makes mobile portrait mode pop-up
-			setTimeout(function () {
-				document.getElementById("popup").style.color = 'white';
-			}, 1000);
-			setTimeout(function () {
-				document.getElementById("popup").style.fontSize = '15pt';
-			}, 2000);
-			setTimeout(function () {
-				document.getElementById("popup").style.opacity = 0;
-				document.getElementById("introHead").style.opacity = 1;
-			}, 4000);
-		};
-		// fixes anchors moving on page resize
-		window.addEventListener('resize', function () {
-			let anchors = document.getElementsByClassName("anchor");
-			console.log(anchors)
-			for (let i = 0; i < anchors.length; i++) {
-				anchors[i].style.top = '-1px';
-			}
-		});
-	</script>
 </head>
 
-<body class="is-preload">
+<body>
 	<!-- Header -->
-	<header id="header">
-		<h1><a href="#intro">Zach Smith</a></h1>
-				<nav>
-					<ul>
-						<li><a href="#whatIDo">What I Do</a></li>
-						<li><a href="#whoIAm">Who I Am</a></li>
-						<li><a href="#myWork">My Work</a></li>
-						<li><a href="budget.html">Budget App</a></li>
-						<li><a href="notes.html">Web Notes</a></li>
-						<li><a href="gameoflife.html">Game of Life</a></li>
-						<li><a href="#connect">Connect</a></li>
-					</ul>
-				</nav>
+	<header class="site-header" id="header">
+		<div class="wrap">
+			<a class="brand" href="#top">Zach Smith</a>
+			<button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><span></span></button>
+			<nav class="site-nav" id="siteNav" aria-label="Main">
+				<ul>
+					<li><a href="#experience">Experience</a></li>
+					<li><a href="#bring">What I Bring</a></li>
+					<li>
+						<a href="#projects">Side Projects</a>
+						<ul class="sub">
+							<li><a href="budget.html">Wealth Watch</a></li>
+							<li><a href="notes.html">Web Notes</a></li>
+							<li><a href="gameoflife.html">Game of Life</a></li>
+						</ul>
+					</li>
+					<li><a href="#connect">Connect</a></li>
+				</ul>
+			</nav>
+		</div>
 	</header>
 
-	<!-- Intro -->
-	<a class="anchor" id="intro"></a>
-	<section id="intro" class="main style1 dark fullscreen">
-		<div class="content">
-			<div id="popup" class="fade-out">Turn phone sideways for best experience</div>
-			<header id="introHead">
-				<h2>Hi I'm Zach,</h2>
-				<p>A Full Stack Software Engineer who loves to explore new territory</p>
-			</header>
-			<footer>
-				<a href="#whatIDo" class="button style2 down"></a>
-			</footer>
-		</div>
-	</section>
-
-	<!-- What I Do -->
-	<a class="anchor" id="whatIDo"></a>
-	<section id="what" class="main style2 left dark fullscreen">
-		<div class="content box style2">
-			<header>
-				<h2>What I Do</h2>
-			</header>
-			<p>I create Full Stack applications and specialize in JavaScript development. I excel in collaborating with
-				diverse teams of programmers and I'm always eager to learn new languages and tech stacks. I'm a systematic
-				problem-solver and experienced bug-hunter with a knack for seeing the big picture.</p>
-		</div>
-		<a href="#whoIAm" class="button style2 down anchored"></a>
-	</section>
-
-	<!-- Who I Am -->
-	<a class="anchor" id="whoIAm"></a>
-	<section id="who" class="main style2 right dark fullscreen">
-		<div class="content box style2">
-			<header>
-				<h2>Who I Am</h2>
-			</header>
-			<p>I'm always striving to see from different angles and get a wider perspective.
-				I have a background in service and hospitality, a life sciences degree, and have spent years abroad constantly
-				learning and growing. I feel so grateful to have found my passion for software engineering and am excited to
-				keep collaborating with great teams on important applications.</p>
-		</div>
-		<a href="#myWork" class="button style2 down anchored"></a>
-	</section>
-
-	<!-- Work -->
-	<a class="anchor" id="myWork"></a>
-	<section id="work" class="main style3 primary">
-		<div class="content">
-			<header>
-				<h2>My Work</h2>
-				<p>A selection of projects completed solo or with small teams of developers</p>
-			</header>
-
-			<!-- Gallery  -->
-			<div class="gallery">
-        <article class="from-left">
-					<a href="https://my-game-of-life-b3c72ec19d1e.herokuapp.com/"
-						title="A fun little Conway's Game of Life built by yours truly" target="_blank"><img
-							src="images/golScreenShot.jpg" class="image fit" alt="" /></a>
-				</article>
-				<article class="from-right">
-					<a href="https://financelanding-a4ba3da2e435.herokuapp.com/"
-						title="Home page built for finance department during time of transition" target="_blank"
-						class="image fit"><img src="images/LCSscreenshot.jpg" alt="" /></a>
-				</article>
-					<article class="from-left">
-						<a href="budget.html"
-							title="A personal budget tracking application I have under development."
-							class="image fit"><img src="images/bugetApp.jpg" alt="" /></a>
-				</article>
-				<!-- <article class="from-left">
-					<a href="https://github.com/Zach-Smith1/pharmData"
-						title="Custom node.js program built for pharmaceutical software company." target="_blank"><img
-							src="images/pharmData.jpg" class="image fit" alt="" /></a>
-				</article> -->
-				<article class="from-right">
-					<a href="https://github.com/rfc2205-Callisto/project-atelier"
-						title="Project Atelier: A complete e-commerce application front end build-out. 			Pictured: Review submission form box I made to allow user feedback"
-						target="_blank"><img src="images/FECex1.jpeg" class="image fit" alt="" /></a>
-				</article>
-				<article class="from-left">
-					<a href="https://github.com/Zach-Smith1/Travel-Roulette/tree/main/src"
-						title="Travel-Roulette: An app I built during a two day sprint that integrates Google Maps API to display random travel destinations that can be added to an itinerary"
-						target="_blank" class="image fit"><img src="images/roulette.jpg" alt="" /></a>
-				</article>
-				<article class="from-right">
-					<a href="https://github.com/Team-Dagobah/SDC-Q-A"
-						title="Results of K6 speed test run on my SQL Database to test efficiency of my queries." target="_blank"
-						class="image fit"><img src="images/speedTest.jpg" alt="" /></a>
-				</article>
-				<article class="from-left">
-					<a href="https://github.com/Team-Dagobah/SDC-Q-A"
-						title="Example of the query structure I wrote for a back end focused project" target="_blank"
-						class="image fit"><img src="images/sqlex.jpg" alt="" /></a>
-				</article>
-				<article class="from-right">
-					<a href="https://github.com/Zach-Smith1/filmFinder"
-						title="A fun film finder project for looking up movies based on title and genre"
-						target="_blank"><img src="images/FilmFinder.jpg" class="image fit" alt="" /></a>
-				</article>
-
-				<!-- <article class="from-right">
-					<a href="https://github.com/Blue-Ocean-Ursula/weJams/tree/newMain/frontend/src/components/homepage"
-						title="Homepage for WeJamz social media music application I helped develop with a team of other software engineers"
-						target="_blank" class="image fit"><img src="images/weJamz.jpg" alt="" /></a>
-				</article> -->
+	<main id="top">
+		<!-- Hero -->
+		<section class="hero" aria-label="Introduction">
+			<div class="wrap">
+				<p class="eyebrow">Zach Smith</p>
+				<h1>Restaurant &amp; operations leader</h1>
+				<p class="lede">Owner-operator, AGM, and engineer who builds the systems his teams run on.</p>
+				<div class="btn-row">
+					<a class="btn btn-primary" href="images/Zachary_Smith_Resume_2026.pdf" download><i class="fas fa-download" aria-hidden="true"></i> Download Résumé</a>
+					<a class="btn btn-ghost" href="#connect">Contact</a>
+				</div>
 			</div>
+		</section>
 
-		</div>
-	</section>
+		<!-- Experience -->
+		<section class="section" id="experience">
+			<div class="wrap">
+				<div class="section-head">
+					<p class="eyebrow">Experience</p>
+					<h2>From the floor to the P&amp;L</h2>
+					<p>Highest-impact roles first. Full history is in the résumé.</p>
+				</div>
 
-	<!-- Contact -->
-	<section id="content" class="main style3 secondary">
-		<div class="content">
-			<header>
-				<h2>Let's Connect!</h2>
-
-        <p>Find me online with the links below or send me an email at <a href="mailto:zachsmithglobal@icloud.com">zachsmithglobal@icloud.com</a></p>
-					<!-- <a href="images/Zach_Smith_resume_4.18.24.pdf" target="_blank">here</a>. -->
-					<!-- <a href="https://docs.google.com/document/d/13fPb5KFPa0rlZ8uXGmFYWvaF2xR2WUNcd_2ZxNVxiLg/edit?usp=sharing" target="_blank">here</a>. -->
-				</p>
-				<!-- <span>Have a great rest of your day!</p> -->
-			</header>
-			<!-- <div class="box">
-						<form method="post" action="#">
-							<div class="fields">
-								<div class="field half"><input type="text" name="name" placeholder="Name" /></div>
-								<div class="field half"><input type="email" name="email" placeholder="Email" /></div>
-								<div class="field"><textarea name="message" placeholder="Message" rows="6"></textarea></div>
-							</div>
-							<ul class="actions special">
-								<li><input type="submit" value="Send Message" /></li>
+				<ol class="timeline">
+					<li>
+						<article class="job">
+							<h3>Owner/Operator</h3>
+							<p class="org">The Grounds Guys of Broomfield and North Arvada</p>
+							<p class="meta">Broomfield, CO · October 2025 – Present</p>
+							<ul>
+								<li>Own and operate a grounds care franchise with full P&amp;L accountability for revenue, cost control, and labor management.</li>
+								<li>Recruit, train, and develop crew leaders, building a service-driven culture and consistent quality standards.</li>
+								<li>Ensure compliance with employment and safety regulations while managing vendor relationships and scheduling.</li>
+								<li>Drive growth through commercial and HOA client outreach and community relationships.</li>
 							</ul>
-						</form>
-					</div> -->
-		</div>
+						</article>
+					</li>
+					<li>
+						<article class="job">
+							<h3>Assistant General Manager</h3>
+							<p class="org">Catamount Lake House</p>
+							<p class="meta">Steamboat Springs, CO · Summer Season 2025</p>
+							<ul>
+								<li>Led daily front-of-house operations for a high-volume seasonal restaurant.</li>
+								<li>Manager on Duty in the GM’s absence: supervised floor staff, resolved guest concerns, maintained health and sanitation compliance, and reconciled daily cash handling.</li>
+								<li>Trained staff in hospitality best practices, food knowledge, and service execution.</li>
+								<li>Coordinated menu preparation and inventory control; managed ordering, receiving, and tracking of food and beverages.</li>
+							</ul>
+						</article>
+					</li>
+					<li>
+						<article class="job">
+							<h3>FOH Lead</h3>
+							<p class="org">Casia Lodge</p>
+							<p class="meta">Twisp, WA · Summer Season 2024</p>
+							<ul>
+								<li>Front-of-house team lead who earned numerous guest accolades, including multiple glowing reviews mentioning me by name.</li>
+								<li>Supported all aspects of FOH operations, including high-profile weddings and events; trained and mentored new staff.</li>
+								<li>Managed high-volume shifts while giving personal attention to each guest.</li>
+							</ul>
+						</article>
+					</li>
+					<li>
+						<article class="job compact">
+							<h3>Server · Stirrups at World Equestrian Center</h3>
+							<p class="meta">Ocala, FL · Summer Season 2023</p>
+							<ul>
+								<li>Fine dining service; commended by management for seamless meal pacing and personalized cocktail experiences.</li>
+							</ul>
+						</article>
+					</li>
+					<li>
+						<article class="job compact">
+							<h3>Server · Lark</h3>
+							<p class="meta">Seattle, WA · Pre-Pandemic 2020</p>
+							<ul>
+								<li>Fine dining on a seasonal, locally sourced rotating menu; honed wine pairing, viticulture knowledge, meal pacing, and anticipatory service.</li>
+							</ul>
+						</article>
+					</li>
+				</ol>
 
-	</section>
+				<div class="arc">
+					<p><strong>From server to owner.</strong> I started waiting tables in Lincoln, NE in 2014 and have worked the floor at resorts, lodges, and fine-dining rooms across the Pacific Northwest, Colorado, and Florida, before taking on a P&amp;L of my own in 2025.</p>
+				</div>
+			</div>
+		</section>
 
-	<!-- Footer -->
-	<a class="anchor" id="connect"></a>
-	<footer id="footer">
+		<!-- What I Bring -->
+		<section class="section alt" id="bring">
+			<div class="wrap">
+				<div class="section-head">
+					<p class="eyebrow">What I Bring</p>
+					<h2>What a team gets with me</h2>
+				</div>
 
-		<!-- Icons -->
-		<ul class="icons">
-			<!-- <li><a href="#" class="icon brands fa-twitter"><span class="label">Twitter</span></a></li>
-						<li><a href="#" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>-->
-			<li><a href="https://www.facebook.com/zach.smith.33671748" class="icon brands fa-facebook-f" target="_blank"><span
-						class="label">Facebook</span></a></li>
-			<li><a href="https://www.linkedin.com/in/zachsmithsoftware/" class="icon brands fa-linkedin-in"
-					target="_blank"><span class="label">LinkedIn</span></a></li>
-			<li><a href="https://github.com/Zach-Smith1" class="icon brands fa-github" target="_blank"><span
-						class="label">GitHub</span></a></li>
-			<li><img id='arrow' src="images/leftarrow.gif" /></li>
-		</ul>
+				<div class="cards">
+					<article class="card">
+						<div class="icon"><i class="fas fa-users" aria-hidden="true"></i></div>
+						<h3>Leadership &amp; training</h3>
+						<p>I recruit, train, and develop people: crew leaders today, floor staff in restaurants, and new hires I mentored at the lodge. Standards stay consistent because the team understands the “why.”</p>
+					</article>
+					<article class="card">
+						<div class="icon"><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+						<h3>P&amp;L &amp; cost control</h3>
+						<p>Full P&amp;L accountability for revenue, costs, and labor. In restaurants: menu prep, inventory control, ordering, receiving, tracking food and beverages, and daily cash reconciliation.</p>
+					</article>
+					<article class="card">
+						<div class="icon"><i class="fas fa-concierge-bell" aria-hidden="true"></i></div>
+						<h3>Guest experience</h3>
+						<p>Guest accolades, including reviews that mention me by name. High-volume service, weddings and events, and Manager on Duty guest recovery, all with health and sanitation compliance.</p>
+						<!-- TODO: replace with real guest review quotes (do not invent). Remove these blocks if none are provided. -->
+						<div class="review-placeholder"><strong>Placeholder</strong>[Guest review quote to be added]</div>
+						<div class="review-placeholder"><strong>Placeholder</strong>[Guest review quote to be added]</div>
+					</article>
+					<article class="card wide">
+						<div class="icon"><i class="fas fa-database" aria-hidden="true"></i></div>
+						<h3>Data &amp; systems</h3>
+						<p>I’m a software engineer by training and an operator by trade. I build the tools teams actually use.</p>
+						<ul>
+							<li>Built an internal hub for loan officers, processors, and recruiters at a multimillion-dollar mortgage company, tracking over $50M in annual loan pipelines.</li>
+							<li>Revenue, commission, and loan tracking tools cut reporting time by 30%; workflow automation cut manual processing by 40%.</li>
+						</ul>
+					</article>
+					<article class="card wide">
+						<div class="icon"><i class="fas fa-globe-americas" aria-hidden="true"></i></div>
+						<h3>Global outlook</h3>
+						<p>B.S. in Biology, University of Nebraska–Lincoln. I taught English for six months at a secondary school in Seville, Spain, building lessons around math, science, and biology, and fostering student interest in language, culture, and travel. That curiosity about people and places carries into how I treat every guest and team member.</p>
+					</article>
+				</div>
+			</div>
+		</section>
 
-		<!-- Menu -->
-		<ul class="menu">
-			</li>
-			<li>&copy; 2025</li>
-		</ul>
+		<!-- Side Projects -->
+		<section class="section" id="projects">
+			<div class="wrap">
+				<div class="section-head">
+					<p class="eyebrow">Side Projects</p>
+					<h2>Apps I built and still use</h2>
+					<p>Three small web apps, live on this site. Open any of them.</p>
+				</div>
 
+				<div class="projects">
+					<a class="project" href="budget.html">
+						<img src="images/proj-budget.jpg" alt="Wealth Watch spending tracker screenshot" loading="lazy" />
+						<div class="body">
+							<h3>Wealth Watch</h3>
+							<p>Drop in your credit card or bank statements and see where your money goes. Everything runs in your browser.</p>
+							<span class="go">Open app <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+						</div>
+					</a>
+					<a class="project" href="notes.html">
+						<img src="images/proj-notes.jpg" alt="Web Notes app screenshot" loading="lazy" />
+						<div class="body">
+							<h3>Web Notes</h3>
+							<p>A minimalist note-taking app with automatic local saving, a theme toggle, and full-screen mode, on desktop and mobile.</p>
+							<span class="go">Open app <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+						</div>
+					</a>
+					<a class="project" href="gameoflife.html">
+						<img src="images/golScreenShot.jpg" alt="Conway's Game of Life screenshot" loading="lazy" />
+						<div class="body">
+							<h3>Game of Life</h3>
+							<p>An interactive simulation of the evolution of a living grid, built with React for desktop or mobile.</p>
+							<span class="go">Open app <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+						</div>
+					</a>
+				</div>
+
+				<p class="more-eng"><strong>More engineering work on GitHub:</strong>
+					<a href="https://github.com/rfc2205-Callisto/project-atelier" target="_blank" rel="noopener">Project Atelier</a> ·
+					<a href="https://github.com/Zach-Smith1/Travel-Roulette" target="_blank" rel="noopener">Travel-Roulette</a> ·
+					<a href="https://github.com/Zach-Smith1/filmFinder" target="_blank" rel="noopener">FilmFinder</a>
+				</p>
+			</div>
+		</section>
+
+		<!-- Connect -->
+		<section class="section alt connect" id="connect">
+			<div class="wrap">
+				<div class="section-head">
+					<p class="eyebrow">Connect</p>
+					<h2>Let’s talk</h2>
+					<p>Hiring for a restaurant, hospitality, or operations role? I’d love to hear about it.</p>
+				</div>
+				<div class="btn-row">
+					<a class="btn btn-primary" href="mailto:smithzachwilliam@gmail.com"><i class="fas fa-envelope" aria-hidden="true"></i> smithzachwilliam@gmail.com</a>
+					<a class="btn btn-ghost" href="https://www.linkedin.com/in/smithenterprises" target="_blank" rel="noopener"><i class="fab fa-linkedin-in" aria-hidden="true"></i> linkedin.com/in/smithenterprises</a>
+				</div>
+				<ul class="social">
+					<li><a href="https://www.linkedin.com/in/smithenterprises" target="_blank" rel="noopener"><i class="fab fa-linkedin-in" aria-hidden="true"></i><span class="label">LinkedIn</span></a></li>
+					<li><a href="https://github.com/Zach-Smith1" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i><span class="label">GitHub</span></a></li>
+					<li><a href="https://www.facebook.com/zach.smith.33671748" target="_blank" rel="noopener"><i class="fab fa-facebook-f" aria-hidden="true"></i><span class="label">Facebook</span></a></li>
+				</ul>
+			</div>
+		</section>
+	</main>
+
+	<footer class="site-footer">
+		<p>&copy; 2026 Zach Smith</p>
 	</footer>
 
-	<!-- Scripts -->
-	<script src="assets/js/jquery.min.js"></script>
-	<!-- uncomment to link to full size images from thumbnails instead of websites -->
-	<!-- <script src="assets/js/jquery.poptrox.min.js"></script> -->
-	<script src="assets/js/jquery.scrolly.min.js"></script>
-	<script src="assets/js/jquery.scrollex.min.js"></script>
-	<script src="assets/js/browser.min.js"></script>
-	<script src="assets/js/breakpoints.min.js"></script>
-	<script src="assets/js/util.js"></script>
-	<script src="assets/js/main.js"></script>
+	<script>
+		(function () {
+			var header = document.getElementById('header');
+			var toggle = document.getElementById('navToggle');
+			var nav = document.getElementById('siteNav');
 
+			function setOpen(open) {
+				header.classList.toggle('open', open);
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			}
+			toggle.addEventListener('click', function () { setOpen(!header.classList.contains('open')); });
+			nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+			document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+			function onScroll() { header.classList.toggle('solid', window.scrollY > 40); }
+			window.addEventListener('scroll', onScroll, { passive: true });
+			onScroll();
+		})();
+	</script>
 </body>
 
 </html>
