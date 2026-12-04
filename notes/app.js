@@ -19,6 +19,7 @@
   const confirmMessage = byId('wn-confirm');
   const warning = byId('wn-warning');
   const wordCount = byId('wn-words');
+  const formatBar = byId('wn-format');
   const themeColor = document.querySelector('meta[name="theme-color"]');
 
   const prefs = Notes.loadPrefs(storage);
@@ -34,6 +35,7 @@
     note.hidden = !showNote;
     title.contentEditable = String(showNote);
     downloadButton.disabled = !showNote;
+    formatBar.hidden = !showNote;
     updateWordCount();
   }
 

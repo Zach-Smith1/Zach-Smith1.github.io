@@ -121,6 +121,7 @@ body.dark {
 }
 .wn-icon:focus-visible,
 .wn-panel button:focus-visible,
+.wn-format button:focus-visible,
 #wn-start:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wn-icon[aria-expanded='true'] { background: var(--selected); }
 .wn-icon:disabled { opacity: 0.35; cursor: default; }
@@ -229,7 +230,7 @@ body[data-align='justified'] .wn-page { text-align: justify; }
 }
 #wn-note {
   position: relative;
-  min-height: calc(100vh - 14rem);
+  min-height: calc(100vh - 19rem);
   outline: none;
 }
 #wn-note[hidden] { display: none; }
@@ -256,6 +257,83 @@ body[data-align='justified'] .wn-page { text-align: justify; }
   cursor: pointer;
 }
 
+/* ---------- Formatted text ---------- */
+/* A note stores the light-theme colors (see TEXT_COLORS in core.js); each theme shows its own shade. */
+body.light { --wn-red: #c0261c; --wn-orange: #9a4d00; --wn-green: #1c7331; --wn-blue: #1a5fd0; --wn-purple: #7b3fb5; --wn-mark: #fff1a3; }
+body.dark { --wn-red: #ff9d95; --wn-orange: #ffb866; --wn-green: #86dc96; --wn-blue: #a6c8ff; --wn-purple: #d9b8ff; --wn-mark: #55480a; }
+#wn-note [color='#c0261c' i],
+#wn-note [style*='color: rgb(192, 38, 28)'] { color: var(--wn-red) !important; }
+#wn-note [color='#9a4d00' i],
+#wn-note [style*='color: rgb(154, 77, 0)'] { color: var(--wn-orange) !important; }
+#wn-note [color='#1c7331' i],
+#wn-note [style*='color: rgb(28, 115, 49)'] { color: var(--wn-green) !important; }
+#wn-note [color='#1a5fd0' i],
+#wn-note [style*='color: rgb(26, 95, 208)'] { color: var(--wn-blue) !important; }
+#wn-note [color='#7b3fb5' i],
+#wn-note [style*='color: rgb(123, 63, 181)'] { color: var(--wn-purple) !important; }
+#wn-note [color='#010203'],
+#wn-note [style*='color: rgb(1, 2, 3)'] { color: var(--fg) !important; }
+/* After the text colors: "background-color: ..." must win for the background. */
+#wn-note [style*='background-color: rgb(255, 241, 163)'] { background-color: var(--wn-mark) !important; }
+
+/* ---------- Formatting toolbar: under the top bar with a mouse, at the bottom on touch screens ---------- */
+html { scroll-padding-top: 120px; }
+.wn-format {
+  position: sticky;
+  top: 57px;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font: 14px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wn-format[hidden] { display: none; }
+.wn-format .wn-icon[aria-pressed='true'] { background: var(--selected); box-shadow: inset 0 0 0 1px var(--accent); }
+.wn-mark-ink { stroke: #e8c400; stroke-width: 4; }
+#wn-color { --chip: var(--fg); }
+.wn-icon svg .wn-chip { fill: var(--chip); stroke: none; }
+.wn-swatches {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.wn-swatches[hidden] { display: none; }
+.wn-swatches span { width: 26px; height: 26px; border-radius: 50%; background: var(--chip, var(--fg)); }
+.wn-swatches [data-color='red'] span,
+#wn-color[data-current='red'] { --chip: var(--wn-red); }
+.wn-swatches [data-color='orange'] span,
+#wn-color[data-current='orange'] { --chip: var(--wn-orange); }
+.wn-swatches [data-color='green'] span,
+#wn-color[data-current='green'] { --chip: var(--wn-green); }
+.wn-swatches [data-color='blue'] span,
+#wn-color[data-current='blue'] { --chip: var(--wn-blue); }
+.wn-swatches [data-color='purple'] span,
+#wn-color[data-current='purple'] { --chip: var(--wn-purple); }
+.wn-hint {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+.wn-hint:empty { display: none; }
 /* ---------- Word count ---------- */
 .wn-footer {
   position: fixed;
@@ -273,3 +351,20 @@ body[data-align='justified'] .wn-page { text-align: justify; }
 .wn-footer span:empty { display: none; }
 #wn-words { color: var(--muted); }
 #wn-warning { background: var(--danger-bg); color: var(--danger); }
+
+@media (pointer: coarse) {
+  .wn-format {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: var(--wn-keyboard, 0px);
+    left: 0;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    border-bottom: 0;
+  }
+  .wn-swatches,
+  .wn-hint { top: auto; bottom: calc(100% + 4px); }
+  .wn-page { padding-bottom: 130px; }
+  .wn-footer { bottom: calc(var(--wn-keyboard, 0px) + 61px); }
+}

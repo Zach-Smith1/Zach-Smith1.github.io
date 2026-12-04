@@ -113,10 +113,49 @@
     return (name || 'web-note') + '.txt';
   }
 
+  // Colors a note can store. A note always holds the `stored` value (the light-theme shade);
+  // styles.css shows the `dark` shade of it in the dark theme.
+  const TEXT_COLORS = {
+    red: { stored: '#c0261c', dark: '#ff9d95' },
+    orange: { stored: '#9a4d00', dark: '#ffb866' },
+    green: { stored: '#1c7331', dark: '#86dc96' },
+    blue: { stored: '#1a5fd0', dark: '#a6c8ff' },
+    purple: { stored: '#7b3fb5', dark: '#d9b8ff' },
+  };
+  const HIGHLIGHT = { stored: '#fff1a3', dark: '#55480a' };
+  // Stored by "default color" to override a color; shown as the theme's own text color.
+  const PLAIN_COLOR = '#010203';
+
+  // '#rrggbb' and 'rgb(r, g, b)' (how the browser rewrites it inside style="") as 'r,g,b'.
+  function rgbKey(value) {
+    const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(value || '');
+    if (hex) return hex.slice(1).map((part) => parseInt(part, 16)).join(',');
+    const rgb = /^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/i.exec(value || '');
+    return rgb ? rgb.slice(1).join(',') : null;
+  }
+
+  // The palette name of a stored color, or 'default' for anything else.
+  function textColorName(value) {
+    const key = rgbKey(value);
+    return Object.keys(TEXT_COLORS).find((name) => rgbKey(TEXT_COLORS[name].stored) === key) || 'default';
+  }
+
+  function isHighlight(value) {
+    return rgbKey(value) === rgbKey(HIGHLIGHT.stored);
+  }
+
+  // Cmd/Ctrl + B, I or U.
+  function formatShortcut(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return null;
+    return { b: 'bold', i: 'italic', u: 'underline' }[String(event.key).toLowerCase()] || null;
+  }
+
   const api = {
     KEYS, PREF_PREFIX, CHOICES, DEFAULTS, WELCOME_TITLE, TITLE_PLACEHOLDER,
+    TEXT_COLORS, HIGHLIGHT, PLAIN_COLOR,
     read, write, remove, loadTheme, loadPrefs, savePref,
     plainTextToHtml, cleanText, countWords, textFile, fileName,
+    textColorName, isHighlight, formatShortcut,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Notes = api;

@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="A simple note pad that saves your writing in your own browser.">
   <title>Web Notes</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48IS0tIUZvbnQgQXdlc29tZSBGcmVlIDYuNy4yIGJ5IEBmb250YXdlc29tZSAtIGh0dHBzOi8vZm9udGF3ZXNvbWUuY29tIExpY2Vuc2UgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbS9saWNlbnNlL2ZyZWUgQ29weXJpZ2h0IDIwMjUgRm9udGljb25zLCBJbmMuLS0+PHBhdGggZD0iTTI3OC41IDIxNS42TDIzIDQ3MWMtOS40IDkuNC05LjQgMjQuNiAwIDMzLjlzMjQuNiA5LjQgMzMuOSAwbDU3LTU3IDY4IDBjNDkuNyAwIDk3LjktMTQuNCAxMzktNDFjMTEuMS03LjIgNS41LTIzLTcuOC0yM2MtNS4xIDAtOS4yLTQuMS05LjItOS4yYzAtNC4xIDIuNy03LjYgNi41LTguOGw4MS0yNC4zYzIuNS0uOCA0LjgtMi4xIDYuNy00bDIyLjQtMjIuNGMxMC4xLTEwLjEgMi45LTI3LjMtMTEuMy0yNy4zbC0zMi4yIDBjLTUuMSAwLTkuMi00LjEtOS4yLTkuMmMwLTQuMSAyLjctNy42IDYuNS04LjhsMTEyLTMzLjZjNC0xLjIgNy40LTMuOSA5LjMtNy43QzUwNi40IDIwNy42IDUxMiAxODQuMSA1MTIgMTYwYzAtNDEtMTYuMy04MC4zLTQ1LjMtMTA5LjNsLTUuNS01LjVDNDMyLjMgMTYuMyAzOTMgMCAzNTIgMHMtODAuMyAxNi4zLTEwOS4zIDQ1LjNMMTM5IDE0OUM5MSAxOTcgNjQgMjYyLjEgNjQgMzMwbDAtNTUuM0wyNTMuNiAxOTUuOGM2LjItNi4yIDE2LjQtNi4yIDIyLjYgMGM1LjQgNS40IDYuMSAxMy42IDIuMiAxOS44eiIvPjwvc3ZnPg==">
-  <link rel="stylesheet" href="notes/styles.css?v=1">
+  <link rel="stylesheet" href="notes/styles.css?v=2">
 </head>
 <body class="light">
   <header class="wn-bar">
@@ -80,11 +80,41 @@
     <p class="wn-confirm" id="wn-confirm" role="status"></p>
   </header>
 
+  <div class="wn-format" id="wn-format" role="toolbar" aria-label="Format selected text" hidden>
+    <button type="button" class="wn-icon" data-format="bold" aria-pressed="false" title="Bold (Ctrl+B)" aria-label="Bold">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg>
+    </button>
+    <button type="button" class="wn-icon" data-format="italic" aria-pressed="false" title="Italic (Ctrl+I)" aria-label="Italic">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 5h7M6 19h7M15 5 9 19"/></svg>
+    </button>
+    <button type="button" class="wn-icon" data-format="underline" aria-pressed="false" title="Underline (Ctrl+U)" aria-label="Underline">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/></svg>
+    </button>
+    <button type="button" class="wn-icon" data-format="highlight" aria-pressed="false" title="Highlight" aria-label="Highlight">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="wn-mark-ink" d="M4 20.5h16"/><path d="m9 11-3 3v2h4l2-2M9 11l7-7 4 4-8 6z"/></svg>
+    </button>
+    <button type="button" class="wn-icon" id="wn-color" data-current="default" aria-expanded="false" aria-controls="wn-swatches" title="Text color" aria-label="Text color">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.5 15 5.5-11 5.5 11M8.6 11h6.8"/><rect class="wn-chip" x="4" y="18" width="16" height="4" rx="1"/></svg>
+    </button>
+    <button type="button" class="wn-icon" data-format="clear" title="Clear formatting" aria-label="Clear formatting">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6V4h12v2M11 4 8 19M5.5 19h5M15 15l6 6M21 15l-6 6"/></svg>
+    </button>
+    <div class="wn-swatches" id="wn-swatches" role="group" aria-label="Text color" hidden>
+      <button type="button" class="wn-icon" data-color="default" title="Default color" aria-label="Default color" aria-pressed="false"><span></span></button>
+      <button type="button" class="wn-icon" data-color="red" title="Red" aria-label="Red" aria-pressed="false"><span></span></button>
+      <button type="button" class="wn-icon" data-color="orange" title="Orange" aria-label="Orange" aria-pressed="false"><span></span></button>
+      <button type="button" class="wn-icon" data-color="green" title="Green" aria-label="Green" aria-pressed="false"><span></span></button>
+      <button type="button" class="wn-icon" data-color="blue" title="Blue" aria-label="Blue" aria-pressed="false"><span></span></button>
+      <button type="button" class="wn-icon" data-color="purple" title="Purple" aria-label="Purple" aria-pressed="false"><span></span></button>
+    </div>
+    <span class="wn-hint" id="wn-hint" role="status"></span>
+  </div>
+
   <main class="wn-page">
     <h1 id="wn-title" aria-label="Title" data-placeholder="Your Title Here"></h1>
     <div id="wn-welcome" hidden>
       <p>A quiet place to write. Your note saves as you type, only in this browser on this device.</p>
-      <p>The buttons at the top change the font and layout, switch light or dark, fill the screen and download a text copy. The trash deletes the note.</p>
+      <p>The buttons at the top change the font and layout, switch light or dark, fill the screen and download a text copy. The trash deletes the note. Select text to format it.</p>
       <button type="button" id="wn-start">Start writing</button>
     </div>
     <div id="wn-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-placeholder="Start writing…" hidden></div>
@@ -95,7 +125,8 @@
     <span id="wn-words"></span>
   </footer>
 
-  <script src="notes/core.js?v=1"></script>
-  <script src="notes/app.js?v=1"></script>
+  <script src="notes/core.js?v=2"></script>
+  <script src="notes/format.js?v=2"></script>
+  <script src="notes/app.js?v=2"></script>
 </body>
 </html>

@@ -95,11 +95,78 @@ test('the page offers exactly the choices the code accepts, and every asset it n
     assert.deepStrictEqual(found, values, name);
   });
   const assets = Array.from(page.matchAll(/(?:src|href)="(notes\/[^"?]+)\?v=\d+"/g), (m) => m[1]);
-  assert.strictEqual(assets.length, 3);
+  assert.strictEqual(assets.length, 4);
   const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
   const fonts = Array.from(css.matchAll(/url\('(fonts\/[^'?]+)\?v=\d+'\)/g), (m) => 'notes/' + m[1]);
   assert.strictEqual(fonts.length, 6);
   assets.concat(fonts).forEach((file) => assert.ok(fs.existsSync(path.join(root, file)), file));
+});
+
+test('stored colors are recognised however the browser writes them', () => {
+  assert.strictEqual(Notes.textColorName('#c0261c'), 'red');
+  assert.strictEqual(Notes.textColorName('#C0261C'), 'red');
+  assert.strictEqual(Notes.textColorName('rgb(26, 95, 208)'), 'blue');
+  ['', null, 'red', '#000000', Notes.PLAIN_COLOR].forEach((value) => {
+    assert.strictEqual(Notes.textColorName(value), 'default', String(value));
+  });
+  assert.strictEqual(Notes.isHighlight('rgb(255, 241, 163)'), true);
+  assert.strictEqual(Notes.isHighlight('rgb(255, 255, 0)'), false);
+  assert.strictEqual(Notes.isHighlight('transparent'), false);
+});
+
+test('only Cmd or Ctrl with B, I or U is a formatting shortcut', () => {
+  const key = (k, mods) => Notes.formatShortcut(Object.assign({ key: k }, mods));
+  assert.strictEqual(key('b', { ctrlKey: true }), 'bold');
+  assert.strictEqual(key('I', { metaKey: true }), 'italic');
+  assert.strictEqual(key('u', { ctrlKey: true }), 'underline');
+  assert.strictEqual(key('b', {}), null);
+  assert.strictEqual(key('z', { metaKey: true }), null);
+  assert.strictEqual(key('i', { ctrlKey: true, shiftKey: true }), null);
+  assert.strictEqual(key('u', { ctrlKey: true, altKey: true }), null);
+});
+
+// WCAG contrast ratio of two #rrggbb colors.
+function contrast(a, b) {
+  const light = (hex) => [1, 3, 5].reduce((sum, at, i) => {
+    const c = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  }, 0);
+  const [low, high] = [light(a), light(b)].sort((x, y) => x - y);
+  return (high + 0.05) / (low + 0.05);
+}
+
+test('every color is readable on the page and on the highlight, in both themes', () => {
+  const readable = (text, background) => {
+    const ratio = contrast(text, background);
+    assert.ok(ratio >= 4.5, `${text} on ${background} is ${ratio.toFixed(2)}`);
+  };
+  const colors = Object.values(Notes.TEXT_COLORS);
+  ['#000000'].concat(colors.map((c) => c.stored)).forEach((text) => {
+    readable(text, '#ffffff');
+    readable(text, Notes.HIGHLIGHT.stored);
+  });
+  ['#ffffff'].concat(colors.map((c) => c.dark)).forEach((text) => {
+    readable(text, '#363837');
+    readable(text, Notes.HIGHLIGHT.dark);
+  });
+});
+
+test('the styles and the toolbar match the colors the code stores', () => {
+  const css = fs.readFileSync(path.join(__dirname, 'styles.css'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'notes.html'), 'utf8');
+  const asRgb = (hex) => `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
+  Object.entries(Notes.TEXT_COLORS).forEach(([name, { stored, dark }]) => {
+    assert.ok(css.includes(`[color='${stored}' i]`), name);
+    assert.ok(css.includes(`[style*='color: ${asRgb(stored)}'] { color: var(--wn-${name}) !important; }`), name);
+    assert.ok(css.includes(`--wn-${name}: ${stored};`), name);
+    assert.ok(css.includes(`--wn-${name}: ${dark};`), name);
+  });
+  assert.ok(css.includes(`[style*='background-color: ${asRgb(Notes.HIGHLIGHT.stored)}']`));
+  assert.ok(css.includes(`--wn-mark: ${Notes.HIGHLIGHT.stored};`));
+  assert.ok(css.includes(`--wn-mark: ${Notes.HIGHLIGHT.dark};`));
+  assert.ok(css.includes(`[color='${Notes.PLAIN_COLOR}']`));
+  const swatches = Array.from(page.matchAll(/<button [^>]*data-color="([^"]+)"/g), (m) => m[1]);
+  assert.deepStrictEqual(swatches, ['default'].concat(Object.keys(Notes.TEXT_COLORS)));
 });
 
 console.log(`${count} tests passed`);
