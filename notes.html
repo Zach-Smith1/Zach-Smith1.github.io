@@ -1,47 +1,101 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Web Notes</title>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0;">
-        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48IS0tIUZvbnQgQXdlc29tZSBGcmVlIDYuNy4yIGJ5IEBmb250YXdlc29tZSAtIGh0dHBzOi8vZm9udGF3ZXNvbWUuY29tIExpY2Vuc2UgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbS9saWNlbnNlL2ZyZWUgQ29weXJpZ2h0IDIwMjUgRm9udGljb25zLCBJbmMuLS0+PHBhdGggZD0iTTI3OC41IDIxNS42TDIzIDQ3MWMtOS40IDkuNC05LjQgMjQuNiAwIDMzLjlzMjQuNiA5LjQgMzMuOSAwbDU3LTU3IDY4IDBjNDkuNyAwIDk3LjktMTQuNCAxMzktNDFjMTEuMS03LjIgNS41LTIzLTcuOC0yM2MtNS4xIDAtOS4yLTQuMS05LjItOS4yYzAtNC4xIDIuNy03LjYgNi41LTguOGw4MS0yNC4zYzIuNS0uOCA0LjgtMi4xIDYuNy00bDIyLjQtMjIuNGMxMC4xLTEwLjEgMi45LTI3LjMtMTEuMy0yNy4zbC0zMi4yIDBjLTUuMSAwLTkuMi00LjEtOS4yLTkuMmMwLTQuMSAyLjctNy42IDYuNS04LjhsMTEyLTMzLjZjNC0xLjIgNy40LTMuOSA5LjMtNy43QzUwNi40IDIwNy42IDUxMiAxODQuMSA1MTIgMTYwYzAtNDEtMTYuMy04MC4zLTQ1LjMtMTA5LjNsLTUuNS01LjVDNDMyLjMgMTYuMyAzOTMgMCAzNTIgMHMtODAuMyAxNi4zLTEwOS4zIDQ1LjNMMTM5IDE0OUM5MSAxOTcgNjQgMjYyLjEgNjQgMzMwbDAtNTUuM0wyNTMuNiAxOTUuOGM2LjItNi4yIDE2LjQtNi4yIDIyLjYgMGM1LjQgNS40IDYuMSAxMy42IDIuMiAxOS44eiIvPjwvc3ZnPg==">
-        <link href="notes/styles.css" rel="stylesheet">
-        <link
-            rel="stylesheet"
-            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-            integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-            crossorigin="anonymous"
-            referrerpolicy="no-referrer" />
-        <style>
-            /* Add a back to home button matching the toolbar style */
-            #backToHome {
-                position: fixed;
-                top: 10px;
-                left: 50px;
-                z-index: 10000;
-                background: none;
-                border: none;
-                color: inherit;
-                font-size: x-large;
-                cursor: pointer;
-                text-decoration: none;
-                padding: 0;
-                margin: 0;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                transition: opacity 0.2s;
-            }
-            #backToHome:hover {
-                opacity: 0.7;
-            }
-        </style>
-    </head>
-    <body>
-        <a href="index.html" id="backToHome" title="Back to Home">
-            <i class="fas fa-arrow-left"></i>
-        </a>
-        <div id="app"></div>
-        <script src="notes/bundle.js"></script>
-    </body>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A simple note pad that saves your writing in your own browser.">
+  <title>Web Notes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48IS0tIUZvbnQgQXdlc29tZSBGcmVlIDYuNy4yIGJ5IEBmb250YXdlc29tZSAtIGh0dHBzOi8vZm9udGF3ZXNvbWUuY29tIExpY2Vuc2UgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbS9saWNlbnNlL2ZyZWUgQ29weXJpZ2h0IDIwMjUgRm9udGljb25zLCBJbmMuLS0+PHBhdGggZD0iTTI3OC41IDIxNS42TDIzIDQ3MWMtOS40IDkuNC05LjQgMjQuNiAwIDMzLjlzMjQuNiA5LjQgMzMuOSAwbDU3LTU3IDY4IDBjNDkuNyAwIDk3LjktMTQuNCAxMzktNDFjMTEuMS03LjIgNS41LTIzLTcuOC0yM2MtNS4xIDAtOS4yLTQuMS05LjItOS4yYzAtNC4xIDIuNy03LjYgNi41LTguOGw4MS0yNC4zYzIuNS0uOCA0LjgtMi4xIDYuNy00bDIyLjQtMjIuNGMxMC4xLTEwLjEgMi45LTI3LjMtMTEuMy0yNy4zbC0zMi4yIDBjLTUuMSAwLTkuMi00LjEtOS4yLTkuMmMwLTQuMSAyLjctNy42IDYuNS04LjhsMTEyLTMzLjZjNC0xLjIgNy40LTMuOSA5LjMtNy43QzUwNi40IDIwNy42IDUxMiAxODQuMSA1MTIgMTYwYzAtNDEtMTYuMy04MC4zLTQ1LjMtMTA5LjNsLTUuNS01LjVDNDMyLjMgMTYuMyAzOTMgMCAzNTIgMHMtODAuMyAxNi4zLTEwOS4zIDQ1LjNMMTM5IDE0OUM5MSAxOTcgNjQgMjYyLjEgNjQgMzMwbDAtNTUuM0wyNTMuNiAxOTUuOGM2LjItNi4yIDE2LjQtNi4yIDIyLjYgMGM1LjQgNS40IDYuMSAxMy42IDIuMiAxOS44eiIvPjwvc3ZnPg==">
+  <link rel="stylesheet" href="notes/styles.css?v=1">
+</head>
+<body class="light">
+  <header class="wn-bar">
+    <a class="wn-icon" href="index.html" title="Back to Home" aria-label="Back to Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </a>
+    <div class="wn-actions">
+      <button type="button" class="wn-icon" id="wn-aa" title="Page appearance" aria-label="Page appearance" aria-expanded="false" aria-controls="wn-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 18 7.5 6l5 12M4.4 14h6.2"/><circle cx="17.5" cy="15" r="3"/><path d="M20.5 11.5V18"/></svg>
+      </button>
+      <button type="button" class="wn-icon" id="wn-theme">
+        <svg class="wn-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="wn-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+      </button>
+      <button type="button" class="wn-icon" id="wn-fullscreen">
+        <svg class="wn-expand" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <svg class="wn-shrink" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>
+      </button>
+      <button type="button" class="wn-icon" id="wn-download" title="Download as text file" aria-label="Download as text file">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+      </button>
+      <span class="wn-divider" aria-hidden="true"></span>
+      <button type="button" class="wn-icon" id="wn-trash" title="Delete note" aria-label="Delete note">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+      </button>
+    </div>
+    <div class="wn-panel" id="wn-panel" role="group" aria-label="Page appearance" hidden>
+      <div class="wn-group" role="group" aria-labelledby="wn-label-font">
+        <span class="wn-label" id="wn-label-font">Font</span>
+        <div class="wn-options wn-options-font">
+          <button type="button" data-pref="font" data-value="serif">Serif</button>
+          <button type="button" data-pref="font" data-value="sans">Sans</button>
+          <button type="button" data-pref="font" data-value="typewriter">Typewriter</button>
+          <button type="button" data-pref="font" data-value="handwritten">Handwritten</button>
+        </div>
+      </div>
+      <div class="wn-group" role="group" aria-labelledby="wn-label-size">
+        <span class="wn-label" id="wn-label-size">Text size</span>
+        <div class="wn-options wn-options-size">
+          <button type="button" data-pref="size" data-value="small">Small</button>
+          <button type="button" data-pref="size" data-value="medium">Medium</button>
+          <button type="button" data-pref="size" data-value="large">Large</button>
+        </div>
+      </div>
+      <div class="wn-group" role="group" aria-labelledby="wn-label-spacing">
+        <span class="wn-label" id="wn-label-spacing">Line spacing</span>
+        <div class="wn-options wn-options-spacing">
+          <button type="button" data-pref="spacing" data-value="tight">Tight</button>
+          <button type="button" data-pref="spacing" data-value="normal">Normal</button>
+          <button type="button" data-pref="spacing" data-value="relaxed">Relaxed</button>
+        </div>
+      </div>
+      <div class="wn-group" role="group" aria-labelledby="wn-label-width">
+        <span class="wn-label" id="wn-label-width">Page width</span>
+        <div class="wn-options wn-options-width">
+          <button type="button" data-pref="width" data-value="narrow">Narrow</button>
+          <button type="button" data-pref="width" data-value="medium">Medium</button>
+          <button type="button" data-pref="width" data-value="wide">Wide</button>
+        </div>
+      </div>
+      <div class="wn-group" role="group" aria-labelledby="wn-label-align">
+        <span class="wn-label" id="wn-label-align">Alignment</span>
+        <div class="wn-options wn-options-align">
+          <button type="button" data-pref="align" data-value="left">Left</button>
+          <button type="button" data-pref="align" data-value="center">Center</button>
+          <button type="button" data-pref="align" data-value="justified">Justified</button>
+        </div>
+      </div>
+    </div>
+    <p class="wn-confirm" id="wn-confirm" role="status"></p>
+  </header>
+
+  <main class="wn-page">
+    <h1 id="wn-title" aria-label="Title" data-placeholder="Your Title Here"></h1>
+    <div id="wn-welcome" hidden>
+      <p>A quiet place to write. Your note saves as you type, only in this browser on this device.</p>
+      <p>The buttons at the top change the font and layout, switch light or dark, fill the screen and download a text copy. The trash deletes the note.</p>
+      <button type="button" id="wn-start">Start writing</button>
+    </div>
+    <div id="wn-note" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-placeholder="Start writing…" hidden></div>
+  </main>
+
+  <footer class="wn-footer">
+    <span id="wn-warning" role="alert"></span>
+    <span id="wn-words"></span>
+  </footer>
+
+  <script src="notes/core.js?v=1"></script>
+  <script src="notes/app.js?v=1"></script>
+</body>
 </html>

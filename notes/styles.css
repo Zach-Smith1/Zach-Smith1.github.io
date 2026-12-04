@@ -1,145 +1,275 @@
-h1 {
-  text-align: center;
-  text-decoration: underline;
-  font-size: 3rem;
+/* Self-hosted so Typewriter and Handwritten look the same everywhere, Android included.
+   Both are under the SIL Open Font License: see the OFL files in notes/fonts. */
+@font-face {
+  font-family: 'WN Courier Prime';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/courier-prime-latin-400-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-.allText {
-  width: 84vw;
-  min-height: 100vh;
-  font-size: 20px;
-  padding: 10px;
-  margin: 10px;
+@font-face {
+  font-family: 'WN Courier Prime';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/courier-prime-latin-ext-400-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-.App {
+@font-face {
+  font-family: 'WN Courier Prime';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/courier-prime-latin-700-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'WN Courier Prime';
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/courier-prime-latin-ext-700-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'WN Patrick Hand';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/patrick-hand-latin-400-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'WN Patrick Hand';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/patrick-hand-latin-ext-400-normal.woff2?v=1') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Saved notes can contain their own HTML, so page styles use wn- names and avoid bare element rules. */
+body {
+  margin: 0;
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #6b6b6b;
+  --line: #e4e4e4;
+  --hover: #f0f0f0;
+  --accent: #2f55d4;
+  --accent-fg: #ffffff;
+  --selected: #e7ecfd;
+  --danger: #b3201d;
+  --danger-bg: #fdeaea;
+  --measure: 50rem;
+  --size: 1.5rem;
+  --scale: 1;
+  background: var(--bg);
+  color: var(--fg);
+}
+body.light { color-scheme: light; }
+body.dark {
+  color-scheme: dark;
+  --bg: #363837;
+  --fg: #ffffff;
+  --muted: #b9bcbb;
+  --line: #4c4f4e;
+  --hover: #454847;
+  --accent: #a9bcff;
+  --accent-fg: #1d2233;
+  --selected: #4a5170;
+  --danger: #ffc2bd;
+  --danger-bg: #6a3532;
+}
+
+/* ---------- Top bar ---------- */
+.wn-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font: 15px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.wn-actions { display: flex; align-items: center; gap: 4px; }
+.wn-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wn-icon[hidden] { display: none; }
+.wn-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .wn-icon:not(:disabled):hover { background: var(--hover); }
+}
+.wn-icon:focus-visible,
+.wn-panel button:focus-visible,
+#wn-start:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wn-icon[aria-expanded='true'] { background: var(--selected); }
+.wn-icon:disabled { opacity: 0.35; cursor: default; }
+.wn-divider { width: 1px; height: 24px; margin: 0 6px; background: var(--line); }
+#wn-trash.wn-armed { background: var(--danger-bg); color: var(--danger); }
+
+body.light .wn-sun,
+body.dark .wn-moon,
+#wn-fullscreen .wn-shrink,
+#wn-fullscreen.wn-full .wn-expand { display: none; }
+#wn-fullscreen.wn-full .wn-shrink { display: inline; }
+
+.wn-confirm {
+  position: absolute;
+  top: 100%;
+  right: 8px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.wn-confirm:empty { display: none; }
+
+/* ---------- Appearance panel ---------- */
+.wn-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 8px;
+  box-sizing: border-box;
+  width: min(23rem, calc(100vw - 16px));
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+.wn-panel[hidden] { display: none; }
+.wn-group + .wn-group { margin-top: 10px; }
+.wn-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wn-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.wn-options-font { grid-template-columns: repeat(2, 1fr); }
+.wn-panel button {
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wn-panel button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.wn-panel [data-value='serif'] { font-family: Georgia, 'Noto Serif', serif; }
+.wn-panel [data-value='typewriter'] { font-family: 'WN Courier Prime', 'Courier New', monospace; }
+.wn-panel [data-value='handwritten'] { font-family: 'WN Patrick Hand', cursive; font-size: 18px; }
+
+/* ---------- The page ---------- */
+body[data-width='narrow'] { --measure: 34rem; }
+body[data-width='wide'] { --measure: 90rem; }
+body[data-size='small'] { --size: 1.125rem; }
+body[data-size='large'] { --size: 1.875rem; }
+body[data-font='handwritten'] { --scale: 1.12; }
+
+.wn-page {
+  box-sizing: border-box;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 20px 56px;
+  font-family: Georgia, 'Noto Serif', serif;
+  font-size: calc(var(--size) * var(--scale));
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+body[data-font='sans'] .wn-page { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body[data-font='typewriter'] .wn-page { font-family: 'WN Courier Prime', 'Courier New', monospace; }
+body[data-font='handwritten'] .wn-page { font-family: 'WN Patrick Hand', 'Comic Sans MS', cursive; }
+body[data-spacing='tight'] .wn-page { line-height: 1.15; }
+body[data-spacing='relaxed'] .wn-page { line-height: 1.9; }
+body[data-align='center'] .wn-page { text-align: center; }
+body[data-align='justified'] .wn-page { text-align: justify; }
+
+#wn-title {
+  position: relative;
+  min-height: 1.2em;
+  margin: 0.8em 0 0.6em;
+  font-size: 2em;
+  line-height: 1.2;
+  outline: none;
+}
+#wn-note {
+  position: relative;
+  min-height: calc(100vh - 14rem);
+  outline: none;
+}
+#wn-note[hidden] { display: none; }
+#wn-note img,
+#wn-note table { max-width: 100%; }
+#wn-title:empty::before,
+#wn-note:empty::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+#wn-start {
+  min-height: 48px;
+  margin-top: 0.4em;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font: 600 18px/1.2 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  cursor: pointer;
+}
+
+/* ---------- Word count ---------- */
+.wn-footer {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  font: 13px/1.3 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  pointer-events: none;
 }
-.checkbox {
-  opacity: 0;
-  position: absolute;
-  display: none;
-}
-.checkbox-label {
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  width: 60px;
-  height: 30px;
-  background-color: #f0f0f0;
-  border-radius: 15px;
-  border: 1px solid white;
-  position: relative;
-  transition: background-color 0.3s;
-}
-.checkbox-label .fas {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  top: 55%;
-  transform: translateY(-50%);
-}
-.checkbox-label .fa-moon {
-  left: 10px;
-  color: #f4ec8b;
-}
-.checkbox-label .fa-sun {
-  right: 5px;
-  color: #f39c12;
-}
-.checkbox-label .ball {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
-  background-color: white;
-  border-radius: 50%;
-  transition: transform 0.3s;
-}
-.checkbox:checked + .checkbox-label .ball {
-  transform: translateX(30px);
-}
-.checkbox:checked + .checkbox-label {
-  background-color: #363837;
-}
-.checkbox-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100px;
-}
-.confirmed {
-  opacity: 0;
-  z-index: -1;
-  transition: opacity 0.2s, margin-left 0.6s;
-  animation: slideOut 0.6s forwards;
-}
-.fullscreenContainer {
-  cursor: pointer;
-  font-size: x-large;
-}
-.fa-rotate {
-  cursor: pointer;
-}
-.firstClick {
-  opacity: 1;
-  cursor: default;
-  transition: opacity 0.8s, margin-left 0.6s;
-  animation: slideIn 0.6s forwards;
-}
-.dark {
-  background-color: #363837;
-  color: white;
-  transition: background-color 0.5s, color 0.5s;
-}
-.icon-wrapper {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.light {
-  background-color: white;
-  color: black;
-  transition: background-color 0.5s, color 0.5s;
-}
-.red {
-  color: red;
-}
-#startWriting {
-  cursor: pointer;
-  font-weight: bold;
-  color: lightblue;
-  transition: color 0.5s;
-  &:hover {
-    color: rgb(66, 66, 237);
-  }
-}
-.toolBar {
-  display: flex;
-  justify-content: space-between;
-  width: 98%;
-  gap: 10px;
-  margin-bottom: -20px;
-}
-
-
-@keyframes slideIn {
-  0% {
-    clip-path: inset(0 100% 0 0);
-  }
-  100% {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes slideOut {
-  0% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  100% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-  }
-}
+.wn-footer span { padding: 3px 8px; border-radius: 8px; background: var(--bg); }
+.wn-footer span:empty { display: none; }
+#wn-words { color: var(--muted); }
+#wn-warning { background: var(--danger-bg); color: var(--danger); }
