@@ -74,6 +74,29 @@ test('word count ignores invisible helpers and bare punctuation', () => {
   assert.strictEqual(Notes.countWords("one two\n​three - don't, café 42!"), 6);
 });
 
+test('character count includes spaces but not line breaks or zero-width characters', () => {
+  const count = Notes.countCharacters;
+  assert.strictEqual(count(''), 0);
+  assert.strictEqual(count('\n\u200B\r\n\uFEFF\u2060\u00AD'), 0);
+  assert.strictEqual(count('two words'), 9);
+  assert.strictEqual(count(' a\u00A0\u00A0b '), 6);
+  assert.strictEqual(count('ab\n\u200Bcd\r\nef'), 6);
+});
+
+test('an emoji or accented letter counts once, with or without the browser segmenter', () => {
+  // family, flag, thumbs up with a skin tone, heart with a variation selector, decomposed \u00E9
+  const text = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}\u{1F1FA}\u{1F1F8}\u{1F44D}\u{1F3FD}\u2764\uFE0Fe\u0301';
+  assert.strictEqual(Notes.countCharacters(text), 5);
+  assert.strictEqual(Notes.countCharacters(text, null), 5);
+  assert.strictEqual(Notes.countCharacters('a \u{1F600}\n\u200Bb', null), 4);
+});
+
+test('the footer shows words and characters', () => {
+  assert.strictEqual(Notes.countLabel(''), '0 words \u00B7 0 characters');
+  assert.strictEqual(Notes.countLabel('a'), '1 word \u00B7 1 character');
+  assert.strictEqual(Notes.countLabel('two\n\u200Bwords'), '2 words \u00B7 8 characters');
+});
+
 test('the text file is the title plus the note with its line breaks', () => {
   assert.strictEqual(Notes.textFile('Shift list', 'a\n​  b\n\nc\n\n'), 'Shift list\n\na\n  b\n\nc\n');
   assert.strictEqual(Notes.textFile('Your Title Here', 'only the note'), 'only the note\n');

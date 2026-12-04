@@ -76,8 +76,7 @@
     countQueued = true;
     requestAnimationFrame(() => {
       countQueued = false;
-      const words = note.hidden ? null : Notes.countWords(note.innerText);
-      wordCount.textContent = words === null ? '' : `${words} ${words === 1 ? 'word' : 'words'}`;
+      wordCount.textContent = note.hidden ? '' : Notes.countLabel(note.innerText);
     });
   }
 

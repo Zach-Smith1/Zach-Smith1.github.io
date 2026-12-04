@@ -92,6 +92,30 @@
     return cleanText(text).split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
   }
 
+  // Splits text into characters as a reader sees them (an emoji is one), where the browser can.
+  const SEGMENTER = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter() : null;
+
+  // Characters seen: spaces count; line breaks and zero-width characters do not.
+  function countCharacters(text, segmenter = SEGMENTER) {
+    return text
+      .replace(/[\u00AD\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, '')
+      .split(/[\r\n\u2028\u2029]+/)
+      .reduce((total, line) => {
+        if (segmenter) return total + Array.from(segmenter.segment(line)).length;
+        // Older browsers: fold accents, skin tones, joined emoji and flags into one each.
+        const folded = line
+          .replace(/\u200D.|\p{M}|[\u{1F3FB}-\u{1F3FF}\u{E0020}-\u{E007F}]/gu, '')
+          .replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu, 'F');
+        return total + Array.from(folded).length;
+      }, 0);
+  }
+
+  // The footer line, for example "2 words, 11 characters" (with a middle dot).
+  function countLabel(text) {
+    const some = (number, thing) => `${number} ${thing}${number === 1 ? '' : 's'}`;
+    return `${some(countWords(text), 'word')} \u00B7 ${some(countCharacters(text), 'character')}`;
+  }
+
   function realTitle(title) {
     const text = cleanText(title).trim();
     return text === TITLE_PLACEHOLDER ? '' : text;
@@ -154,7 +178,7 @@
     KEYS, PREF_PREFIX, CHOICES, DEFAULTS, WELCOME_TITLE, TITLE_PLACEHOLDER,
     TEXT_COLORS, HIGHLIGHT, PLAIN_COLOR,
     read, write, remove, loadTheme, loadPrefs, savePref,
-    plainTextToHtml, cleanText, countWords, textFile, fileName,
+    plainTextToHtml, cleanText, countWords, countCharacters, countLabel, textFile, fileName,
     textColorName, isHighlight, formatShortcut,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
