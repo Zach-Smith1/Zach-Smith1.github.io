@@ -11,6 +11,9 @@
   const START_INTERVAL = 1000; // ms between generations
   const MAX_CELL = 50;
   const MIN_CELL = 2;
+  const TRAIL_LENGTH = 6; // generations a dead cell keeps glowing
+  const TRAIL_ALPHA = 0.35; // strength of the freshest trail
+  const RANDOM_DENSITY = 0.25;
 
   let state = null; // null while the start menu is showing
   let timer = null;
@@ -36,9 +39,12 @@
     const width = cols + 2 * mx;
     const height = rows + 2 * my;
 
-    if (!state.grid) state.grid = Life.createGrid(width, height);
-    else if (state.grid.cols !== width || state.grid.rows !== height) {
+    if (!state.grid) {
+      state.grid = Life.createGrid(width, height);
+      state.trail = Life.createGrid(width, height);
+    } else if (state.grid.cols !== width || state.grid.rows !== height) {
       state.grid = Life.resize(state.grid, width, height);
+      state.trail = Life.resize(state.trail, width, height);
     }
     state.view = { cols, rows, x: mx, y: my };
 
@@ -53,30 +59,36 @@
   function draw() {
     frame = 0;
     if (!state || !state.view) return;
-    const { grid, view, cell } = state;
+    const { grid, trail, view, cell, colors } = state;
     const dpr = window.devicePixelRatio || 1;
     // Whole device pixels, so fractional cell sizes don't leave seams.
     const px = (i) => Math.round(i * cell * dpr);
 
-    ctx.fillStyle = '#000';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = colors.board;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = colors.cell;
+    const fill = (vx, vy) => ctx.fillRect(px(vx), px(vy), px(vx + 1) - px(vx), px(vy + 1) - px(vy));
     let total = 0;
     for (let y = 0; y < grid.rows; y++) {
       for (let x = 0; x < grid.cols; x++) {
-        if (!grid.cells[y * grid.cols + x]) continue;
-        total++;
+        const i = y * grid.cols + x;
+        const alive = grid.cells[i];
+        const glow = state.trails ? trail.cells[i] : 0;
+        if (!alive && !glow) continue;
+        total += alive;
         const vx = x - view.x;
         const vy = y - view.y;
-        if (vx >= 0 && vx < view.cols && vy >= 0 && vy < view.rows) {
-          ctx.fillRect(px(vx), px(vy), px(vx + 1) - px(vx), px(vy + 1) - px(vy));
-        }
+        if (vx < 0 || vx >= view.cols || vy < 0 || vy >= view.rows) continue;
+        ctx.globalAlpha = alive ? 1 : (TRAIL_ALPHA * glow) / TRAIL_LENGTH;
+        fill(vx, vy);
       }
     }
+    ctx.globalAlpha = 1;
 
     if (state.gridLines) {
-      ctx.fillStyle = 'rgba(128, 128, 128, 0.55)';
+      ctx.fillStyle = colors.grid;
       for (let x = 0; x <= view.cols; x++) ctx.fillRect(Math.min(px(x), canvas.width - 1), 0, 1, canvas.height);
       for (let y = 0; y <= view.rows; y++) ctx.fillRect(0, Math.min(px(y), canvas.height - 1), canvas.width, 1);
     }
@@ -92,8 +104,10 @@
 
   function nextGeneration() {
     if (!state || !state.grid) return;
-    state.grid = Life.step(state.grid, state.wrap);
+    const before = state.grid;
+    state.grid = Life.step(before, state.wrap);
     if (!state.wrap) Life.absorbEdges(state.grid);
+    if (state.trails) Life.fade(state.trail, before, state.grid, TRAIL_LENGTH);
     state.generation++;
     requestDraw();
   }
@@ -133,7 +147,20 @@
   function clearBoard() {
     setPlaying(false);
     state.generation = 0;
-    if (state.grid) state.grid.cells.fill(0);
+    if (state.grid) {
+      state.grid.cells.fill(0);
+      state.trail.cells.fill(0);
+    }
+    requestDraw();
+  }
+
+  // A fresh random board over what is visible. Leaves play/pause as it was.
+  function randomFill() {
+    if (!state.view) return;
+    state.generation = 0;
+    state.grid.cells.fill(0);
+    state.trail.cells.fill(0);
+    Life.scatter(state.grid, state.view, RANDOM_DENSITY);
     requestDraw();
   }
 
@@ -159,6 +186,34 @@
     showToggle('wrap', on);
     board.classList.toggle('wrapping', on);
     layout(); // wrap on: grid = visible board; off: grid grows around it again
+  }
+
+  function setTrails(on) {
+    state.trails = on;
+    showToggle('trails', on);
+    if (!on && state.trail) state.trail.cells.fill(0);
+    requestDraw();
+  }
+
+  // ---------- themes ----------
+
+  // The colors of each theme are defined in styles.css; the canvas reads them.
+  function setTheme(name) {
+    $('game').dataset.theme = name;
+    const css = getComputedStyle($('game'));
+    const color = (property) => css.getPropertyValue(property).trim();
+    state.colors = { board: color('--board'), cell: color('--cell'), grid: color('--grid') };
+    document.querySelector('meta[name="theme-color"]').content = state.colors.board;
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === name));
+    });
+    requestDraw();
+  }
+
+  function showThemePanel(open) {
+    $('themePanel').hidden = !open;
+    $('theme').setAttribute('aria-expanded', String(open));
+    if (open) document.querySelector('[data-theme-choice][aria-pressed="true"]').focus();
   }
 
   // ---------- drawing cells ----------
@@ -194,6 +249,11 @@
   canvas.addEventListener('pointerdown', (event) => {
     if (!state || !state.view || event.button !== 0 || pointer) return;
     event.preventDefault();
+    // A tap on the board while the theme panel is open only closes the panel.
+    if (!$('themePanel').hidden) {
+      showThemePanel(false);
+      return;
+    }
     const at = cellAt(event);
     pointer = { id: event.pointerId, x: at.x, y: at.y };
     try { canvas.setPointerCapture(event.pointerId); } catch (e) { /* synthetic events */ }
@@ -227,13 +287,18 @@
       state = {
         cell: defaultCellSize(),
         grid: null,
+        trail: null,
         view: null,
+        colors: null,
+        trails: true,
         generation: 0,
         interval: START_INTERVAL,
         playing: false,
         gridLines: false,
         wrap: false,
       };
+      setTheme('classic');
+      setTrails(true);
       setPlaying(false);
       setGridLines(false);
       setWrap(false);
@@ -242,6 +307,8 @@
 
   function openMenu() {
     setPlaying(false);
+    showThemePanel(false);
+    document.querySelector('meta[name="theme-color"]').content = '#000000';
     state = null;
     pointer = null;
     $('game').hidden = true;
@@ -277,19 +344,35 @@
     if (event.target === $('modal')) closeModal();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !$('modal').hidden) closeModal();
+    if (event.key !== 'Escape') return;
+    if (!$('modal').hidden) closeModal();
+    if (!$('themePanel').hidden) {
+      showThemePanel(false);
+      $('theme').focus();
+    }
+  });
+  // Pressing anything else outside the theme panel closes it.
+  document.addEventListener('pointerdown', (event) => {
+    if ($('themePanel').hidden || event.target === canvas) return;
+    if (!event.target.closest('#themePanel, #theme')) showThemePanel(false);
+  });
+  document.querySelectorAll('[data-theme-choice]').forEach((button) => {
+    button.addEventListener('click', () => { if (state) setTheme(button.dataset.themeChoice); });
   });
 
   const actions = {
     play: () => setPlaying(!state.playing),
     step: nextGeneration,
     clear: clearBoard,
+    random: randomFill,
     slower,
     faster,
     zoomOut: () => zoom(0.75),
     zoomIn: () => zoom(1.5),
     gridLines: () => setGridLines(!state.gridLines),
     wrap: () => setWrap(!state.wrap),
+    theme: () => showThemePanel($('themePanel').hidden),
+    trails: () => setTrails(!state.trails),
     menu: openMenu,
   };
   Object.keys(actions).forEach((id) => {

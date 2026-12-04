@@ -7,7 +7,7 @@
   <meta name="description" content="Zach's Conway's Game of Life">
   <title>Game of Life</title>
   <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
-  <link rel="stylesheet" href="gameoflife/styles.css?v=2">
+  <link rel="stylesheet" href="gameoflife/styles.css?v=3">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -15,6 +15,8 @@
     <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></symbol>
     <symbol id="i-step" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M6 5.5v13l9.5-6.5z"/><rect x="16.5" y="5.5" width="2.5" height="13" rx="1"/></g></symbol>
     <symbol id="i-clear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></g></symbol>
+    <symbol id="i-random" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/></g></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.8 1.9-1.7 0-1.1-1-1.4-1-2.4 0-.8.7-1.4 1.6-1.4h2.2c2.2 0 3.8-1.5 3.8-3.9 0-4.3-3.8-7.6-8.5-7.6z"/><path d="M7.5 12h.01M9.5 8h.01M14 7.5h.01" stroke-width="2.8"/></g></symbol>
     <symbol id="i-slower" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M11.5 6.5v11L4 12zM20 6.5v11L12.5 12z"/></g></symbol>
     <symbol id="i-faster" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11L20 12z"/></g></symbol>
     <symbol id="i-zoom-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/></g></symbol>
@@ -40,6 +42,28 @@
       <canvas id="canvas" role="img" aria-label="Game of Life board. Click or drag to bring cells to life."></canvas>
     </div>
     <footer class="bar">
+      <div class="panel" id="themePanel" role="dialog" aria-label="Theme and trails" hidden>
+        <div class="choices" role="group" aria-label="Color theme">
+          <button type="button" class="choice" data-theme-choice="classic" aria-pressed="false">
+            <span class="swatch" data-theme="classic" aria-hidden="true"><i></i><i></i><i></i></span>Classic
+          </button>
+          <button type="button" class="choice" data-theme-choice="paper" aria-pressed="false">
+            <span class="swatch" data-theme="paper" aria-hidden="true"><i></i><i></i><i></i></span>Paper
+          </button>
+          <button type="button" class="choice" data-theme-choice="terminal" aria-pressed="false">
+            <span class="swatch" data-theme="terminal" aria-hidden="true"><i></i><i></i><i></i></span>Terminal
+          </button>
+          <button type="button" class="choice" data-theme-choice="amber" aria-pressed="false">
+            <span class="swatch" data-theme="amber" aria-hidden="true"><i></i><i></i><i></i></span>Amber
+          </button>
+          <button type="button" class="choice" data-theme-choice="ocean" aria-pressed="false">
+            <span class="swatch" data-theme="ocean" aria-hidden="true"><i></i><i></i><i></i></span>Ocean
+          </button>
+        </div>
+        <button type="button" class="choice trails" id="trails" aria-pressed="true">
+          <span class="switch" aria-hidden="true"></span>Fading trails
+        </button>
+      </div>
       <dl class="stats">
         <div><dt>Generation</dt><dd id="generation">0</dd></div>
         <div><dt>Live cells</dt><dd id="liveCells">0</dd></div>
@@ -55,6 +79,9 @@
           </button>
           <button type="button" class="tool" id="clear" title="Clear the board" aria-label="Clear the board">
             <svg class="icon" aria-hidden="true"><use href="#i-clear"></use></svg><span class="label">Clear</span>
+          </button>
+          <button type="button" class="tool" id="random" title="Random fill" aria-label="Random fill">
+            <svg class="icon" aria-hidden="true"><use href="#i-random"></use></svg><span class="label">Random</span>
           </button>
         </div>
         <div class="group">
@@ -79,6 +106,9 @@
           </button>
           <button type="button" class="tool" id="wrap" title="Wrap edges" aria-label="Wrap edges" aria-pressed="false">
             <span class="switch" aria-hidden="true"></span><span class="label">Wrap edges</span>
+          </button>
+          <button type="button" class="tool" id="theme" title="Theme and trails" aria-label="Theme and trails" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel">
+            <svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg><span class="label">Theme</span>
           </button>
           <button type="button" class="tool" id="menu" title="Back to the start menu" aria-label="Back to the start menu">
             <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg><span class="label">Menu</span>
@@ -109,18 +139,22 @@
       <h2>Edges</h2>
       <p><strong>Wrap edges off</strong> (the default): the board behaves as if it were endless. It carries on out of sight for at least a full screen in every direction, and anything that reaches that far-off edge disappears. The live-cell count includes cells that are out of sight.</p>
       <p><strong>Wrap edges on</strong>: the edges of the board you can see are joined, so whatever leaves one side comes back on the opposite side. Cells that are out of sight when you switch it on are removed, as are cells that no longer fit if you zoom in or rotate while it is on.</p>
+      <h2>Trails</h2>
+      <p>Cells that have just died leave a faint glow that fades over a few generations. It is only for show: it does not change the rules or the live-cell count. Trails are on by default, can be switched off under Theme, and are removed by Clear.</p>
       <h2>Buttons</h2>
       <ul class="legend">
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span><span><strong>Play / Pause</strong> starts or stops the simulation.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-step"></use></svg></span><span><strong>Step</strong> moves forward one generation.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-clear"></use></svg></span><span><strong>Clear</strong> kills every cell, pauses and resets the generation count.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-random"></use></svg></span><span><strong>Random</strong> replaces the board with a random scattering of live cells and restarts the generation count.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-slower"></use></svg></span><span><strong>Slower</strong> increases the time between generations.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-faster"></use></svg></span><span><strong>Faster</strong> decreases the time between generations.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg></span><span><strong>Zoom out</strong> shows more of the board with smaller cells.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg></span><span><strong>Zoom in</strong> shows less of the board with bigger cells.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span><span><strong>Grid</strong> turns grid lines on or off.</span></li>
         <li><span class="key"><span class="switch" aria-hidden="true"></span></span><span><strong>Wrap edges</strong> switches edge wrap-around on or off (see Edges above).</span></li>
-        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg></span><span><strong>Theme</strong> picks the colors (Classic, Paper, Terminal, Amber or Ocean) and turns fading trails on or off.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board and settings.</span></li>
       </ul>
     </div>
   </template>
@@ -191,7 +225,7 @@ Source: <a href="https://pi.math.cornell.edu/~lipa/mec/lesson6.html" target="_bl
     </div>
   </template>
 
-  <script src="gameoflife/life.js?v=2"></script>
-  <script src="gameoflife/app.js?v=2"></script>
+  <script src="gameoflife/life.js?v=3"></script>
+  <script src="gameoflife/app.js?v=3"></script>
 </body>
 </html>

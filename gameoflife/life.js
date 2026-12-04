@@ -87,10 +87,31 @@
       if (ny < 0 || ny >= rows) continue;
       for (let x = 0; x < grid.cols; x++) {
         const nx = x + dx;
-        if (nx >= 0 && nx < cols && grid.cells[y * grid.cols + x]) next.cells[ny * cols + nx] = 1;
+        if (nx >= 0 && nx < cols) next.cells[ny * cols + nx] = grid.cells[y * grid.cols + x];
       }
     }
     return next;
+  }
+
+  // Trails are only for show: a grid of the same size holding how much glow is
+  // left on each dead cell. A cell that just died starts at `length` and loses
+  // one per generation.
+  function fade(trail, before, after, length) {
+    const glow = trail.cells;
+    for (let i = 0; i < glow.length; i++) {
+      if (after.cells[i]) glow[i] = 0;
+      else if (before.cells[i]) glow[i] = length;
+      else if (glow[i]) glow[i]--;
+    }
+  }
+
+  // Sets each cell inside `area` ({ x, y, cols, rows }) alive or dead at random.
+  function scatter(grid, area, density, random = Math.random) {
+    for (let y = area.y; y < area.y + area.rows; y++) {
+      for (let x = area.x; x < area.x + area.cols; x++) {
+        grid.cells[y * grid.cols + x] = random() < density ? 1 : 0;
+      }
+    }
   }
 
   function population(grid) {
@@ -104,7 +125,7 @@
     return wrap ? 0 : Math.max(visible, MIN_MARGIN);
   }
 
-  const api = { createGrid, step, absorbEdges, resize, population, margin };
+  const api = { createGrid, step, absorbEdges, resize, fade, scatter, population, margin };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Life = api;
 })(this);

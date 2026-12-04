@@ -126,4 +126,36 @@ test('resize keeps cells centred and survives a wrap on/off round trip', () => {
   assert.deepStrictEqual(live(Life.resize(Life.resize(visible, 40, 72), 39, 71)), live(visible));
 });
 
+test('trails fade one level per generation and never change the cells', () => {
+  let g = place(Life.createGrid(40, 40), ['OOO'], 20, 20);
+  const trail = Life.createGrid(40, 40);
+  const at = (x, y) => trail.cells[y * 40 + x];
+  const advance = () => {
+    const next = Life.step(g, false);
+    const cells = live(next);
+    Life.fade(trail, g, next, 3);
+    assert.deepStrictEqual(live(next), cells);
+    g = next;
+  };
+  advance();
+  assert.strictEqual(at(20, 20), 3); // end of the blinker just died
+  assert.strictEqual(at(21, 20), 0); // centre is alive
+  advance();
+  assert.strictEqual(at(20, 20), 0); // reborn
+  assert.strictEqual(at(21, 19), 3);
+  g.cells.fill(0);
+  for (const left of [2, 1, 0, 0]) { advance(); assert.strictEqual(at(21, 19), left); }
+  assert.strictEqual(Life.resize(trail, 44, 44).cells.reduce((a, b) => Math.max(a, b)), 0);
+  trail.cells[41] = 3;
+  assert.strictEqual(Life.resize(trail, 42, 42).cells[2 * 42 + 2], 3); // keeps the level
+});
+
+test('random fill stays inside the given area at about the asked density', () => {
+  const g = Life.createGrid(300, 300);
+  Life.scatter(g, { x: 100, y: 100, cols: 100, rows: 100 }, 0.25);
+  const inside = live(g).filter((key) => key.split(',').every((v) => v >= 100 && v < 200));
+  assert.strictEqual(inside.length, Life.population(g));
+  assert.ok(inside.length > 2200 && inside.length < 2800, `got ${inside.length}`);
+});
+
 console.log(`${passed} tests passed`);
