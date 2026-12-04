@@ -1,64 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="description" content="Zach's Conway's Game of Life" />
-    <title>Game of Life</title>
-    <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
-    <link rel="stylesheet" href="gameoflife/styles.css">
-    <style>
-        /* Add a back to portfolio button on the home page only */
-        .App .backToPortfolioButton {
-            color: black;
-            background: white;
-            margin: 3vh 0;
-            width: 80%;
-            font-size: x-large;
-            transition: .75s;
-            border-radius: 0%;
-            border: 1px solid white;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            padding: 0.5em 1em;
-            box-sizing: border-box;
-        }
-
-        .App .backToPortfolioButton:hover {
-            border-radius: 60%;
-            border-color: transparent;
-            color: white;
-            background: transparent;
-        }
-
-        .App.fade-out .backToPortfolioButton {
-            transition: .4s;
-            color: transparent;
-            background-color: black;
-            border-color: transparent;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Zach's Conway's Game of Life">
+  <title>Game of Life</title>
+  <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
+  <link rel="stylesheet" href="gameoflife/styles.css?v=2">
 </head>
 <body>
-    <div id="app"></div>
-    <script src="gameoflife/bundle.js"></script>
-    <script>
-        // Add Back to Home button to the home page after the app loads
-        window.addEventListener('DOMContentLoaded', function() {
-            // Wait a bit for React to render
-            setTimeout(function() {
-                const mainOptions = document.querySelector('.mainOptions');
-                if (mainOptions && !document.querySelector('.backToPortfolioButton')) {
-                    const backButton = document.createElement('a');
-                    backButton.href = 'index.html';
-                    backButton.className = 'backToPortfolioButton';
-                    backButton.textContent = '← Back to Home';
-                    mainOptions.appendChild(backButton);
-                }
-            }, 100);
-        });
-    </script>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M8 5.5v13l11-6.5z"/></g></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></g></symbol>
+    <symbol id="i-step" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M6 5.5v13l9.5-6.5z"/><rect x="16.5" y="5.5" width="2.5" height="13" rx="1"/></g></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></g></symbol>
+    <symbol id="i-slower" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M11.5 6.5v11L4 12zM20 6.5v11L12.5 12z"/></g></symbol>
+    <symbol id="i-faster" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M4 6.5v11l7.5-5.5zM12.5 6.5v11L20 12z"/></g></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5"/></g></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></g></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16"/></g></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></g></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M19 12H5M11 6l-6 6 6 6"/></g></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>
+  </svg>
+
+  <main class="home" id="home">
+    <h1 class="title">Life</h1>
+    <nav class="home-options" aria-label="Start menu">
+      <button type="button" class="menu-button primary" id="start"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>Start</button>
+      <button type="button" class="menu-button" data-modal="instructions">Instructions</button>
+      <button type="button" class="menu-button" data-modal="about">About</button>
+      <a class="menu-button quiet" href="index.html"><svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>Back to Home</a>
+    </nav>
+  </main>
+
+  <main class="game" id="game" hidden>
+    <div class="board" id="board">
+      <canvas id="canvas" role="img" aria-label="Game of Life board. Click or drag to bring cells to life."></canvas>
+    </div>
+    <footer class="bar">
+      <dl class="stats">
+        <div><dt>Generation</dt><dd id="generation">0</dd></div>
+        <div><dt>Live cells</dt><dd id="liveCells">0</dd></div>
+        <div><dt>Speed</dt><dd id="speed">1 gen/s</dd></div>
+      </dl>
+      <div class="toolbar" role="group" aria-label="Game controls">
+        <div class="group">
+          <button type="button" class="tool" id="play" title="Play" aria-label="Play">
+            <span class="swap"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg></span><span class="label">Play</span>
+          </button>
+          <button type="button" class="tool" id="step" title="Step forward one generation" aria-label="Step forward one generation">
+            <svg class="icon" aria-hidden="true"><use href="#i-step"></use></svg><span class="label">Step</span>
+          </button>
+          <button type="button" class="tool" id="clear" title="Clear the board" aria-label="Clear the board">
+            <svg class="icon" aria-hidden="true"><use href="#i-clear"></use></svg><span class="label">Clear</span>
+          </button>
+        </div>
+        <div class="group">
+          <button type="button" class="tool" id="slower" title="Slower" aria-label="Slower">
+            <svg class="icon" aria-hidden="true"><use href="#i-slower"></use></svg><span class="label">Slower</span>
+          </button>
+          <button type="button" class="tool" id="faster" title="Faster" aria-label="Faster">
+            <svg class="icon" aria-hidden="true"><use href="#i-faster"></use></svg><span class="label">Faster</span>
+          </button>
+        </div>
+        <div class="group">
+          <button type="button" class="tool" id="zoomOut" title="Zoom out (smaller cells)" aria-label="Zoom out (smaller cells)">
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg><span class="label">Zoom out</span>
+          </button>
+          <button type="button" class="tool" id="zoomIn" title="Zoom in (bigger cells)" aria-label="Zoom in (bigger cells)">
+            <svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg><span class="label">Zoom in</span>
+          </button>
+        </div>
+        <div class="group">
+          <button type="button" class="tool" id="gridLines" title="Grid lines" aria-label="Grid lines" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span class="label">Grid</span>
+          </button>
+          <button type="button" class="tool" id="wrap" title="Wrap edges" aria-label="Wrap edges" aria-pressed="false">
+            <span class="switch" aria-hidden="true"></span><span class="label">Wrap edges</span>
+          </button>
+          <button type="button" class="tool" id="menu" title="Back to the start menu" aria-label="Back to the start menu">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg><span class="label">Menu</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-overlay" id="modal" hidden>
+    <div class="modal-content" role="dialog" aria-modal="true" aria-label="Information">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close" title="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <template id="instructions">
+    <div class="instructions">
+      <h2>How to Play</h2>
+      <ul>
+        <li>Touch or click a cell to bring it to life.</li>
+        <li>Drag your mouse or finger to bring many cells to life at once.</li>
+        <li>A live cell with 2 or 3 live neighbors stays alive into the next generation.</li>
+        <li>A live cell with fewer than 2 or more than 3 live neighbors dies (simulating under- or overpopulation).</li>
+        <li>A dead cell with exactly 3 live neighbors comes to life in the next generation.</li>
+        <li>See how much complexity can arise from these simple rules and HAVE FUN!</li>
+      </ul>
+      <h2>Edges</h2>
+      <p><strong>Wrap edges off</strong> (the default): the board behaves as if it were endless. It carries on out of sight for at least a full screen in every direction, and anything that reaches that far-off edge disappears. The live-cell count includes cells that are out of sight.</p>
+      <p><strong>Wrap edges on</strong>: the edges of the board you can see are joined, so whatever leaves one side comes back on the opposite side. Cells that are out of sight when you switch it on are removed, as are cells that no longer fit if you zoom in or rotate while it is on.</p>
+      <h2>Buttons</h2>
+      <ul class="legend">
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span><span><strong>Play / Pause</strong> starts or stops the simulation.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-step"></use></svg></span><span><strong>Step</strong> moves forward one generation.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-clear"></use></svg></span><span><strong>Clear</strong> kills every cell, pauses and resets the generation count.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-slower"></use></svg></span><span><strong>Slower</strong> increases the time between generations.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-faster"></use></svg></span><span><strong>Faster</strong> decreases the time between generations.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg></span><span><strong>Zoom out</strong> shows more of the board with smaller cells.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg></span><span><strong>Zoom in</strong> shows less of the board with bigger cells.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span><span><strong>Grid</strong> turns grid lines on or off.</span></li>
+        <li><span class="key"><span class="switch" aria-hidden="true"></span></span><span><strong>Wrap edges</strong> switches edge wrap-around on or off (see Edges above).</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board.</span></li>
+      </ul>
+    </div>
+  </template>
+
+  <template id="about">
+    <div class="about">
+<h1>Conway's Game of Life</h1>
+<p>
+The Game of Life (an example of a cellular automaton) is played on an infinite two-dimensional rectangular grid of cells. Each cell can be either alive or dead. The status of each cell changes each turn of the game (also called a generation) depending on the statuses of that cell's 8 neighbors. Neighbors of a cell are cells that touch that cell, either horizontal, vertical, or diagonal from that cell.
+<br><br>
+The initial pattern is the first generation. The second generation evolves from applying the rules simultaneously to every cell on the game board, i.e. births and deaths happen simultaneously. Afterwards, the rules are iteratively applied to create future generations. For each generation of the game, a cell's status in the next generation is determined by a set of rules. These simple rules are as follows:
+<br><br>
+If the cell is alive, then it stays alive if it has either 2 or 3 live neighbors<br><br>
+If the cell is dead, then it springs to life only in the case that it has 3 live neighbors<br><br>
+There are, of course, as many variations to these rules as there are different combinations of numbers to use for determining when cells live or die. Conway tried many of these different variants before settling on these specific rules. Some of these variations cause the populations to quickly die out, and others expand without limit to fill up the entire universe, or some large portion thereof. The rules above are very close to the boundary between these two regions of rules, and knowing what we know about other chaotic systems, you might expect to find the most complex and interesting patterns at this boundary, where the opposing forces of runaway expansion and death carefully balance each other. Conway carefully examined various rule combinations according to the following three criteria:
+<br><br>
+There should be no initial pattern for which there is a simple proof that the population can grow without limit.
+There should be initial patterns that apparently do grow without limit.
+There should be simple initial patterns that grow and change for a considerable period of time before coming to an end in the following possible ways:<br><br>
+Fading away completely (from overcrowding or from becoming too sparse)<br><br>
+Settling into a stable configuration that remains unchanged thereafter, or entering an oscillating phase in which they repeat an endless cycle of two or more periods.</p>
+<h2>Example Patterns</h2>
+<p>
+Using the provided game board(s) and rules as outline above, the students can investigate the evolution of the simplest patterns. They should verify that any single living cell or any pair of living cells will die during the next iteration.
+<br><br>
+Some possible triomino patterns (and their evolution) to check:
+<br><br>
+<img src='public/icons/patterns.png' alt='patterns'>
+<br>
+Here are some tetromino patterns (NOTE: The students can do maybe one or two of these on the game board and the rest on the computer):</p>
+<br><br>
+<img src='public/icons/morePatterns.png' alt='patterns'>
+<br>
+<p>
+Some example still lifes:
+<br><br>
+Square :  <img class='smallPic' src='public/icons/sq.png' alt='patterns'>
+<br><br>
+Boat :  <img class='smallPic' src='public/icons/boat.png' alt='patterns'>
+<br><br>
+Loaf :  <img class='smallPic' src='public/icons/loaf.png' alt='patterns'>
+<br><br>
+Ship :  <img class='smallPic' src='public/icons/ship.png' alt='patterns'>
+<br><br>
+The following pattern is called a "glider." The students should follow its evolution on the game board to see that the pattern repeats every 4 generations, but translated up and to the left one square. A glider will keep on moving forever across the plane.<br><br>
+<img class='smallPic' src='public/icons/glider.png' alt='patterns'>
+<br><br>
+Another pattern similar to the glider is called the "lightweight space ship." It too slowly and steadily moves across the grid.<br><br>
+<img class='smallPic' src='public/icons/lwss.png' alt='patterns'>
+<br><br>
+Early on (without the use of computers), Conway found that the F-pentomino (or R-pentomino) did not evolve into a stable pattern after a few iterations. In fact, it doesn't stabilize until generation 1103.<br><br>
+<img class='smallPic' src='public/icons/fpentamino.png' alt='patterns'>
+<br><br>
+The F-pentomino stabilizes (meaning future iterations are easy to predict) after 1,103 iterations. The class of patterns which start off small but take a very long time to become periodic and predictable are called Methuselahs. The students should use the computer programs to view the evolution of this pattern and see how/where it becomes stable. The "acorn" is another example of a Methuselah that becomes predictable only after 5206 generations.<br><br>
+<img class='smallPic' src='public/icons/meth.png' alt='patterns'>
+<br><br>
+</p>
+<h2>Computation</h2>
+<p>
+It's possible even, to create patterns which emulate logic gates (and, not, or, etc.) and counters. Building up from these, it was proved that the Game of Life is Turing Complete, which means that with a suitable initial pattern, one can do any computation that can be done on any computer. Later, Paul Rendell actually constructed a simple Turing Machine as a proof of concept, which can be found here. Although Rendell's Turing Machine is fairly small, it contains all of the ideas necessary to create larger machines that could actually do meaningful calculations. One of the patterns in Jason Summers' collection will compute prime numbers, and another will compute twin primes (two primes that only differ by adding or subtracting 2).
+
+A very far zoom out of Paul Rendell's Turing Machine:
+<br><br>
+<img src='public/icons/turingMachine.gif' alt='patterns'>
+<br><br><br>
+Source: <a href="https://pi.math.cornell.edu/~lipa/mec/lesson6.html" target="_blank" rel='noopener noreferrer'>pi.math.cornell.edu</a>
+        </p>
+    </div>
+  </template>
+
+  <script src="gameoflife/life.js?v=2"></script>
+  <script src="gameoflife/app.js?v=2"></script>
 </body>
 </html>

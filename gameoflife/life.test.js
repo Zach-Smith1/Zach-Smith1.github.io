@@ -1,0 +1,129 @@
+// Run with: node gameoflife/life.test.js
+'use strict';
+const assert = require('assert');
+const Life = require('./life.js');
+
+const GLIDER = ['.O.', '..O', 'OOO'];
+const LWSS = ['.O..O', 'O....', 'O...O', 'OOOO.'];
+const MWSS = ['...O..', '.O...O', 'O.....', 'O....O', 'OOOOO.'];
+const HWSS = ['...OO..', '.O....O', 'O......', 'O.....O', 'OOOOOO.'];
+
+function place(grid, pattern, x, y) {
+  pattern.forEach((line, dy) => [...line].forEach((ch, dx) => {
+    if (ch === 'O') grid.cells[(y + dy) * grid.cols + x + dx] = 1;
+  }));
+  return grid;
+}
+const live = (grid) => {
+  const out = [];
+  grid.cells.forEach((v, i) => { if (v) out.push(`${i % grid.cols},${Math.floor(i / grid.cols)}`); });
+  return out.sort();
+};
+const run = (grid, n, wrap) => {
+  for (let i = 0; i < n; i++) {
+    grid = Life.step(grid, wrap);
+    if (!wrap) Life.absorbEdges(grid);
+  }
+  return grid;
+};
+const flipX = (p) => p.map((l) => [...l].reverse().join(''));
+const flipY = (p) => [...p].reverse();
+const turn = (p) => [...p[0]].map((_, i) => p.map((l) => l[i]).join(''));
+
+let passed = 0;
+function test(name, fn) { fn(); passed++; console.log('ok -', name); }
+
+test('blinker oscillates and block is still (B3/S23)', () => {
+  const blinker = place(Life.createGrid(40, 40), ['OOO'], 20, 20);
+  assert.deepStrictEqual(live(run(blinker, 1, false)), ['21,19', '21,20', '21,21']);
+  assert.deepStrictEqual(live(run(blinker, 2, false)), live(blinker));
+  const block = place(Life.createGrid(40, 40), ['OO', 'OO'], 20, 20);
+  assert.deepStrictEqual(live(run(block, 5, false)), live(block));
+});
+
+test('step matches a straightforward reference on random boards, both modes', () => {
+  let seed = 7;
+  const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  for (const wrap of [true, false]) {
+    for (let trial = 0; trial < 50; trial++) {
+      const cols = 3 + Math.floor(rand() * 20);
+      const rows = 3 + Math.floor(rand() * 20);
+      const g = Life.createGrid(cols, rows);
+      g.cells.forEach((_, i) => { g.cells[i] = rand() < 0.4 ? 1 : 0; });
+      const expected = Life.createGrid(cols, rows);
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let n = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              let nx = x + dx, ny = y + dy;
+              if (wrap) { nx = (nx + cols) % cols; ny = (ny + rows) % rows; }
+              if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) n += g.cells[ny * cols + nx];
+            }
+          }
+          expected.cells[y * cols + x] = n === 3 || (n === 2 && g.cells[y * cols + x]) ? 1 : 0;
+        }
+      }
+      assert.deepStrictEqual(live(Life.step(g, wrap)), live(expected));
+    }
+  }
+});
+
+test('wrap on: a glider leaves one side, comes back on the other, and returns home', () => {
+  const start = place(Life.createGrid(20, 20), GLIDER, 2, 2);
+  const mid = run(start, 4 * 17, true); // moved 17 cells down-right: straddles the seam
+  assert.strictEqual(Life.population(mid), 5);
+  assert.ok(mid.cells.slice(0, 20).some(Boolean), 'part of it is on the top row');
+  assert.deepStrictEqual(live(run(start, 4 * 20, true)), live(start));
+});
+
+test('wrap off: gliders vanish at the outer edge with no debris', () => {
+  let cases = 0;
+  const shapes = [GLIDER, flipX(GLIDER), flipY(GLIDER), flipX(flipY(GLIDER))];
+  for (const shape of shapes) {
+    for (let phase = 0; phase < 4; phase++) {
+      for (let x = 20; x < 30; x++) {
+        for (const y of [20, 23, 41]) {
+          let g = place(Life.createGrid(60, 70), shape, x, y);
+          g = run(g, phase, false);
+          assert.strictEqual(Life.population(run(g, 400, false)), 0);
+          cases++;
+        }
+      }
+    }
+  }
+  console.log(`   ${cases} glider runs`);
+});
+
+test('wrap off: light, middle and heavyweight spaceships vanish too', () => {
+  for (const ship of [LWSS, MWSS, HWSS]) {
+    for (const shape of [ship, flipX(ship), turn(ship), flipY(turn(ship))]) {
+      for (let phase = 0; phase < 4; phase++) {
+        let g = place(Life.createGrid(70, 70), shape, 31, 31);
+        g = run(g, phase, false);
+        assert.strictEqual(Life.population(run(g, 300, false)), 0);
+      }
+    }
+  }
+});
+
+test('edge removal never reaches the visible area', () => {
+  const visible = 8;
+  const m = Life.margin(visible, false);
+  const g = Life.createGrid(visible + 2 * m, visible + 2 * m);
+  g.cells.fill(1);
+  Life.absorbEdges(g);
+  for (let y = m; y < m + visible; y++) {
+    for (let x = m; x < m + visible; x++) assert.strictEqual(g.cells[y * g.cols + x], 1);
+  }
+});
+
+test('resize keeps cells centred and survives a wrap on/off round trip', () => {
+  const visible = place(Life.createGrid(39, 71), GLIDER, 10, 10);
+  const wide = Life.resize(visible, 39 * 3, 71 * 3);
+  assert.deepStrictEqual(live(Life.resize(wide, 39, 71)), live(visible));
+  assert.deepStrictEqual(live(Life.resize(Life.resize(visible, 40, 72), 39, 71)), live(visible));
+});
+
+console.log(`${passed} tests passed`);
