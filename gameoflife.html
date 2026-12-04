@@ -7,7 +7,7 @@
   <meta name="description" content="Zach's Conway's Game of Life">
   <title>Game of Life</title>
   <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
-  <link rel="stylesheet" href="gameoflife/styles.css?v=3">
+  <link rel="stylesheet" href="gameoflife/styles.css?v=4">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -154,7 +154,7 @@
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span><span><strong>Grid</strong> turns grid lines on or off.</span></li>
         <li><span class="key"><span class="switch" aria-hidden="true"></span></span><span><strong>Wrap edges</strong> switches edge wrap-around on or off (see Edges above).</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg></span><span><strong>Theme</strong> picks the colors (Classic, Paper, Terminal, Amber or Ocean) and turns fading trails on or off.</span></li>
-        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board and settings.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board, speed, zoom, grid lines and trails. Your theme and wrap-edges choices are kept, including on your next visit in this browser.</span></li>
       </ul>
     </div>
   </template>
@@ -225,7 +225,8 @@ Source: <a href="https://pi.math.cornell.edu/~lipa/mec/lesson6.html" target="_bl
     </div>
   </template>
 
-  <script src="gameoflife/life.js?v=3"></script>
-  <script src="gameoflife/app.js?v=3"></script>
+  <script src="gameoflife/life.js?v=4"></script>
+  <script src="gameoflife/prefs.js?v=4"></script>
+  <script src="gameoflife/app.js?v=4"></script>
 </body>
 </html>

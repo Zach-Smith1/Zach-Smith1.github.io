@@ -1,7 +1,9 @@
 // Run with: node gameoflife/life.test.js
 'use strict';
 const assert = require('assert');
+const fs = require('fs');
 const Life = require('./life.js');
+const Prefs = require('./prefs.js');
 
 const GLIDER = ['.O.', '..O', 'OOO'];
 const LWSS = ['.O..O', 'O....', 'O...O', 'OOOO.'];
@@ -156,6 +158,49 @@ test('random fill stays inside the given area at about the asked density', () =>
   const inside = live(g).filter((key) => key.split(',').every((v) => v >= 100 && v < 200));
   assert.strictEqual(inside.length, Life.population(g));
   assert.ok(inside.length > 2200 && inside.length < 2800, `got ${inside.length}`);
+});
+
+// A stand-in for localStorage that already holds other apps' data.
+function fakeStorage(initial) {
+  const data = new Map(Object.entries(initial));
+  const storage = {
+    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    setItem: (key, value) => { data.set(key, String(value)); },
+  };
+  return { data, get: () => storage };
+}
+const OTHERS = { content: '<p>note</p>', header: 'Title', theme: 'dark', 'wealth-watch:v1': '{}' };
+
+test('theme and wrap are saved and loaded without touching other keys', () => {
+  const fake = fakeStorage(OTHERS);
+  // Web Notes' own "theme" key must not be mistaken for ours.
+  assert.deepStrictEqual(Prefs.load(fake.get), { theme: 'classic', wrap: false });
+  for (const wrap of [true, false]) {
+    for (const theme of Prefs.THEMES) {
+      Prefs.save(fake.get, { theme, wrap });
+      assert.deepStrictEqual(Prefs.load(fake.get), { theme, wrap });
+    }
+  }
+  for (const [key, value] of Object.entries(OTHERS)) assert.strictEqual(fake.data.get(key), value);
+  assert.strictEqual(fake.data.size, Object.keys(OTHERS).length + 2);
+});
+
+test('invalid or blocked storage falls back to the defaults', () => {
+  const defaults = { theme: 'classic', wrap: false };
+  const bad = fakeStorage({ [Prefs.KEYS.theme]: 'neon', [Prefs.KEYS.wrap]: 'yes' });
+  assert.deepStrictEqual(Prefs.load(bad.get), defaults);
+  const blocked = () => { throw new Error('SecurityError'); };
+  assert.deepStrictEqual(Prefs.load(blocked), defaults);
+  Prefs.save(blocked, defaults);
+  assert.deepStrictEqual(Prefs.load(() => null), defaults);
+  const full = () => ({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } });
+  Prefs.save(full, defaults);
+});
+
+test('every theme button on the page can be remembered', () => {
+  const html = fs.readFileSync(`${__dirname}/../gameoflife.html`, 'utf8');
+  const choices = [...html.matchAll(/data-theme-choice="(\w+)"/g)].map((match) => match[1]);
+  assert.deepStrictEqual(choices, Prefs.THEMES);
 });
 
 console.log(`${passed} tests passed`);

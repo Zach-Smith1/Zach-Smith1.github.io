@@ -15,6 +15,9 @@
   const TRAIL_ALPHA = 0.35; // strength of the freshest trail
   const RANDOM_DENSITY = 0.25;
 
+  const storage = () => window.localStorage;
+  const prefs = Prefs.load(storage); // theme and wrap, remembered between visits
+
   let state = null; // null while the start menu is showing
   let timer = null;
   let frame = 0;
@@ -216,6 +219,12 @@
     if (open) document.querySelector('[data-theme-choice][aria-pressed="true"]').focus();
   }
 
+  // Called for the player's own choices only.
+  function remember(name, value) {
+    prefs[name] = value;
+    Prefs.save(storage, prefs);
+  }
+
   // ---------- drawing cells ----------
 
   let pointer = null; // { id, x, y } of the stroke in progress
@@ -297,11 +306,11 @@
         gridLines: false,
         wrap: false,
       };
-      setTheme('classic');
+      setTheme(prefs.theme);
       setTrails(true);
       setPlaying(false);
       setGridLines(false);
-      setWrap(false);
+      setWrap(prefs.wrap);
     }, 300);
   }
 
@@ -357,7 +366,11 @@
     if (!event.target.closest('#themePanel, #theme')) showThemePanel(false);
   });
   document.querySelectorAll('[data-theme-choice]').forEach((button) => {
-    button.addEventListener('click', () => { if (state) setTheme(button.dataset.themeChoice); });
+    button.addEventListener('click', () => {
+      if (!state) return;
+      setTheme(button.dataset.themeChoice);
+      remember('theme', button.dataset.themeChoice);
+    });
   });
 
   const actions = {
@@ -370,7 +383,10 @@
     zoomOut: () => zoom(0.75),
     zoomIn: () => zoom(1.5),
     gridLines: () => setGridLines(!state.gridLines),
-    wrap: () => setWrap(!state.wrap),
+    wrap: () => {
+      setWrap(!state.wrap);
+      remember('wrap', state.wrap);
+    },
     theme: () => showThemePanel($('themePanel').hidden),
     trails: () => setTrails(!state.trails),
     menu: openMenu,
