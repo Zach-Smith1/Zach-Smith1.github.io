@@ -195,7 +195,7 @@ test('invalid or blocked storage falls back to the defaults', () => {
   });
   assert.deepStrictEqual(Prefs.load(bad.get), defaults);
   // empty, zero, negative, too fast, too slow, between two steps, not a whole number
-  for (const speed of ['', '0', '-100', '1', '10100', '999999999', '7', '55', '150', '12.5', 'Infinity', 'NaN']) {
+  for (const speed of ['', '0', '-100', '1', '10100', '999999999', '7', '55', '150', '2050', '12.5', 'Infinity', 'NaN']) {
     const fake = fakeStorage({ [Prefs.KEYS.speed]: speed });
     assert.strictEqual(Prefs.load(fake.get).speed, 1000, `speed "${speed}"`);
   }
@@ -215,20 +215,50 @@ test('a first visit, or settings saved before this version, has trails off at 1 
   assert.ok(/id="trails" aria-pressed="false"/.test(html), 'the switch starts off in the page itself');
 });
 
+const label = (ms) => Math.round((1000 / ms) * 100) / 100; // as app.js shows it
+const loadSpeed = (stored) => Prefs.load(fakeStorage({ [Prefs.KEYS.speed]: String(stored) }).get).speed;
+
+test('two Slower clicks go from 1 gen/s to 0.5 and stop there, two Faster clicks go back', () => {
+  const clicks = (button, ms, n) => Array.from({ length: n }, () => (ms = button(ms)));
+  const down = clicks(Prefs.slower, 1000, 4);
+  assert.deepStrictEqual(down, [1333, 2000, 2000, 2000]);
+  assert.deepStrictEqual(down.map(label), [0.75, 0.5, 0.5, 0.5]);
+  assert.deepStrictEqual(clicks(Prefs.faster, 2000, 2), [1333, 1000]);
+  assert.strictEqual(label(1000), 1);
+  // Faster than 1 gen/s the steps are as before.
+  assert.deepStrictEqual(clicks(Prefs.faster, 1000, 3), [900, 800, 700]);
+  assert.deepStrictEqual(clicks(Prefs.slower, 700, 3), [800, 900, 1000]);
+  assert.deepStrictEqual(clicks(Prefs.faster, 200, 4), [100, 90, 80, 70]);
+  assert.deepStrictEqual(clicks(Prefs.faster, 60, 4), [50, 45, 40, 35]);
+});
+
 test('every speed the buttons can reach is remembered, between the two limits', () => {
-  const reached = [Prefs.SPEED.start];
-  for (let ms = Prefs.SPEED.start; ms > Prefs.SPEED.fastest;) reached.push((ms = Prefs.faster(ms)));
+  const reached = [Prefs.SPEED.slowest];
+  for (let ms = Prefs.SPEED.slowest; ms > Prefs.SPEED.fastest;) reached.push((ms = Prefs.faster(ms)));
   assert.strictEqual(Prefs.faster(Prefs.SPEED.fastest), Prefs.SPEED.fastest);
-  // Slower walks back through the same steps and stops at the slowest.
+  // Slower walks back through the same steps.
   const back = [Prefs.SPEED.fastest];
   for (let ms = Prefs.SPEED.fastest; ms < Prefs.SPEED.slowest;) back.push((ms = Prefs.slower(ms)));
-  assert.strictEqual(Prefs.slower(Prefs.SPEED.slowest), Prefs.SPEED.slowest);
-  assert.deepStrictEqual(back.slice(0, reached.length), reached.slice().reverse());
+  assert.deepStrictEqual(back, reached.slice().reverse());
   for (const speed of back) {
     const fake = fakeStorage({});
     Prefs.save(fake.get, Object.assign({}, DEFAULTS, { speed }));
     assert.strictEqual(Prefs.load(fake.get).speed, speed);
   }
+});
+
+test('speeds saved by the earlier version that are now out of reach load as the nearest step', () => {
+  for (let ms = 2100; ms <= 10000; ms += 100) assert.strictEqual(loadSpeed(ms), 2000, `${ms} ms`);
+  const nearest = {
+    1100: 1000, 1200: 1333, 1300: 1333, 1400: 1333, 1500: 1333, 1600: 1333, 1700: 2000, 1800: 2000, 1900: 2000,
+  };
+  for (const [saved, expected] of Object.entries(nearest)) {
+    assert.strictEqual(loadSpeed(saved), expected, `${saved} ms`);
+  }
+  // Loading alone leaves what is stored as it was.
+  const fake = fakeStorage({ [Prefs.KEYS.speed]: '5000' });
+  Prefs.load(fake.get);
+  assert.strictEqual(fake.data.get(Prefs.KEYS.speed), '5000');
 });
 
 test('every theme button on the page can be remembered', () => {

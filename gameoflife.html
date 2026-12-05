@@ -7,7 +7,7 @@
   <meta name="description" content="Zach's Conway's Game of Life">
   <title>Game of Life</title>
   <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
-  <link rel="stylesheet" href="gameoflife/styles.css?v=5">
+  <link rel="stylesheet" href="gameoflife/styles.css?v=6">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -147,7 +147,7 @@
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-step"></use></svg></span><span><strong>Step</strong> moves forward one generation.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-clear"></use></svg></span><span><strong>Clear</strong> kills every cell, pauses and resets the generation count.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-random"></use></svg></span><span><strong>Random</strong> replaces the board with a random scattering of live cells and restarts the generation count.</span></li>
-        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-slower"></use></svg></span><span><strong>Slower</strong> increases the time between generations.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-slower"></use></svg></span><span><strong>Slower</strong> increases the time between generations, down to 0.5 gen/s.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-faster"></use></svg></span><span><strong>Faster</strong> decreases the time between generations.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg></span><span><strong>Zoom out</strong> shows more of the board with smaller cells.</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg></span><span><strong>Zoom in</strong> shows less of the board with bigger cells.</span></li>
@@ -225,8 +225,8 @@ Source: <a href="https://pi.math.cornell.edu/~lipa/mec/lesson6.html" target="_bl
     </div>
   </template>
 
-  <script src="gameoflife/life.js?v=5"></script>
-  <script src="gameoflife/prefs.js?v=5"></script>
-  <script src="gameoflife/app.js?v=5"></script>
+  <script src="gameoflife/life.js?v=6"></script>
+  <script src="gameoflife/prefs.js?v=6"></script>
+  <script src="gameoflife/app.js?v=6"></script>
 </body>
 </html>
