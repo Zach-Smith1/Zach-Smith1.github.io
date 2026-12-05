@@ -170,31 +170,65 @@ function fakeStorage(initial) {
   return { data, get: () => storage };
 }
 const OTHERS = { content: '<p>note</p>', header: 'Title', theme: 'dark', 'wealth-watch:v1': '{}' };
+const DEFAULTS = { theme: 'classic', wrap: false, speed: 1000, trails: false };
 
-test('theme and wrap are saved and loaded without touching other keys', () => {
+test('every setting is saved and loaded without touching other keys', () => {
   const fake = fakeStorage(OTHERS);
   // Web Notes' own "theme" key must not be mistaken for ours.
-  assert.deepStrictEqual(Prefs.load(fake.get), { theme: 'classic', wrap: false });
-  for (const wrap of [true, false]) {
+  assert.deepStrictEqual(Prefs.load(fake.get), DEFAULTS);
+  assert.strictEqual(fake.data.size, Object.keys(OTHERS).length, 'loading must not write');
+  for (const on of [true, false]) {
     for (const theme of Prefs.THEMES) {
-      Prefs.save(fake.get, { theme, wrap });
-      assert.deepStrictEqual(Prefs.load(fake.get), { theme, wrap });
+      const chosen = { theme, wrap: on, speed: on ? 50 : 2000, trails: !on };
+      Prefs.save(fake.get, chosen);
+      assert.deepStrictEqual(Prefs.load(fake.get), chosen);
     }
   }
   for (const [key, value] of Object.entries(OTHERS)) assert.strictEqual(fake.data.get(key), value);
-  assert.strictEqual(fake.data.size, Object.keys(OTHERS).length + 2);
+  assert.strictEqual(fake.data.size, Object.keys(OTHERS).length + 4);
 });
 
 test('invalid or blocked storage falls back to the defaults', () => {
-  const defaults = { theme: 'classic', wrap: false };
-  const bad = fakeStorage({ [Prefs.KEYS.theme]: 'neon', [Prefs.KEYS.wrap]: 'yes' });
+  const defaults = DEFAULTS;
+  const bad = fakeStorage({
+    [Prefs.KEYS.theme]: 'neon', [Prefs.KEYS.wrap]: 'yes', [Prefs.KEYS.trails]: 'true', [Prefs.KEYS.speed]: 'fast',
+  });
   assert.deepStrictEqual(Prefs.load(bad.get), defaults);
+  // empty, zero, negative, too fast, too slow, between two steps, not a whole number
+  for (const speed of ['', '0', '-100', '1', '10100', '999999999', '7', '55', '150', '12.5', 'Infinity', 'NaN']) {
+    const fake = fakeStorage({ [Prefs.KEYS.speed]: speed });
+    assert.strictEqual(Prefs.load(fake.get).speed, 1000, `speed "${speed}"`);
+  }
   const blocked = () => { throw new Error('SecurityError'); };
   assert.deepStrictEqual(Prefs.load(blocked), defaults);
   Prefs.save(blocked, defaults);
   assert.deepStrictEqual(Prefs.load(() => null), defaults);
   const full = () => ({ getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } });
   Prefs.save(full, defaults);
+});
+
+test('a first visit, or settings saved before this version, has trails off at 1 gen/s', () => {
+  assert.deepStrictEqual(Prefs.load(fakeStorage({}).get), DEFAULTS);
+  const earlier = fakeStorage({ [Prefs.KEYS.theme]: 'amber', [Prefs.KEYS.wrap]: 'on' });
+  assert.deepStrictEqual(Prefs.load(earlier.get), { theme: 'amber', wrap: true, speed: 1000, trails: false });
+  const html = fs.readFileSync(`${__dirname}/../gameoflife.html`, 'utf8');
+  assert.ok(/id="trails" aria-pressed="false"/.test(html), 'the switch starts off in the page itself');
+});
+
+test('every speed the buttons can reach is remembered, between the two limits', () => {
+  const reached = [Prefs.SPEED.start];
+  for (let ms = Prefs.SPEED.start; ms > Prefs.SPEED.fastest;) reached.push((ms = Prefs.faster(ms)));
+  assert.strictEqual(Prefs.faster(Prefs.SPEED.fastest), Prefs.SPEED.fastest);
+  // Slower walks back through the same steps and stops at the slowest.
+  const back = [Prefs.SPEED.fastest];
+  for (let ms = Prefs.SPEED.fastest; ms < Prefs.SPEED.slowest;) back.push((ms = Prefs.slower(ms)));
+  assert.strictEqual(Prefs.slower(Prefs.SPEED.slowest), Prefs.SPEED.slowest);
+  assert.deepStrictEqual(back.slice(0, reached.length), reached.slice().reverse());
+  for (const speed of back) {
+    const fake = fakeStorage({});
+    Prefs.save(fake.get, Object.assign({}, DEFAULTS, { speed }));
+    assert.strictEqual(Prefs.load(fake.get).speed, speed);
+  }
 });
 
 test('every theme button on the page can be remembered', () => {

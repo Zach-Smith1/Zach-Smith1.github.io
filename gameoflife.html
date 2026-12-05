@@ -7,7 +7,7 @@
   <meta name="description" content="Zach's Conway's Game of Life">
   <title>Game of Life</title>
   <link rel="icon" type="image/jpg" href="gameoflife/icons/SpaceShip.jpg">
-  <link rel="stylesheet" href="gameoflife/styles.css?v=4">
+  <link rel="stylesheet" href="gameoflife/styles.css?v=5">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
@@ -60,7 +60,7 @@
             <span class="swatch" data-theme="ocean" aria-hidden="true"><i></i><i></i><i></i></span>Ocean
           </button>
         </div>
-        <button type="button" class="choice trails" id="trails" aria-pressed="true">
+        <button type="button" class="choice trails" id="trails" aria-pressed="false">
           <span class="switch" aria-hidden="true"></span>Fading trails
         </button>
       </div>
@@ -140,7 +140,7 @@
       <p><strong>Wrap edges off</strong> (the default): the board behaves as if it were endless. It carries on out of sight for at least a full screen in every direction, and anything that reaches that far-off edge disappears. The live-cell count includes cells that are out of sight.</p>
       <p><strong>Wrap edges on</strong>: the edges of the board you can see are joined, so whatever leaves one side comes back on the opposite side. Cells that are out of sight when you switch it on are removed, as are cells that no longer fit if you zoom in or rotate while it is on.</p>
       <h2>Trails</h2>
-      <p>Cells that have just died leave a faint glow that fades over a few generations. It is only for show: it does not change the rules or the live-cell count. Trails are on by default, can be switched off under Theme, and are removed by Clear.</p>
+      <p>Cells that have just died leave a faint glow that fades over a few generations. It is only for show: it does not change the rules or the live-cell count. Trails are off by default, can be switched on under Theme, and are removed by Clear.</p>
       <h2>Buttons</h2>
       <ul class="legend">
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg></span><span><strong>Play / Pause</strong> starts or stops the simulation.</span></li>
@@ -154,7 +154,7 @@
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg></span><span><strong>Grid</strong> turns grid lines on or off.</span></li>
         <li><span class="key"><span class="switch" aria-hidden="true"></span></span><span><strong>Wrap edges</strong> switches edge wrap-around on or off (see Edges above).</span></li>
         <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-theme"></use></svg></span><span><strong>Theme</strong> picks the colors (Classic, Paper, Terminal, Amber or Ocean) and turns fading trails on or off.</span></li>
-        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board, speed, zoom, grid lines and trails. Your theme and wrap-edges choices are kept, including on your next visit in this browser.</span></li>
+        <li><span class="key"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></span><span><strong>Menu</strong> returns to the start menu and resets the board, zoom and grid lines. Your theme, wrap-edges, speed and fading-trails choices are kept, including on your next visit in this browser.</span></li>
       </ul>
     </div>
   </template>
@@ -225,8 +225,8 @@ Source: <a href="https://pi.math.cornell.edu/~lipa/mec/lesson6.html" target="_bl
     </div>
   </template>
 
-  <script src="gameoflife/life.js?v=4"></script>
-  <script src="gameoflife/prefs.js?v=4"></script>
-  <script src="gameoflife/app.js?v=4"></script>
+  <script src="gameoflife/life.js?v=5"></script>
+  <script src="gameoflife/prefs.js?v=5"></script>
+  <script src="gameoflife/app.js?v=5"></script>
 </body>
 </html>

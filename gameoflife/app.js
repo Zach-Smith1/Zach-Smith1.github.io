@@ -8,7 +8,6 @@
   const canvas = $('canvas');
   const ctx = canvas.getContext('2d');
 
-  const START_INTERVAL = 1000; // ms between generations
   const MAX_CELL = 50;
   const MIN_CELL = 2;
   const TRAIL_LENGTH = 6; // generations a dead cell keeps glowing
@@ -16,7 +15,7 @@
   const RANDOM_DENSITY = 0.25;
 
   const storage = () => window.localStorage;
-  const prefs = Prefs.load(storage); // theme and wrap, remembered between visits
+  const prefs = Prefs.load(storage); // theme, wrap, speed and trails, remembered between visits
 
   let state = null; // null while the start menu is showing
   let timer = null;
@@ -131,20 +130,11 @@
   }
 
   function changeInterval(ms) {
+    if (ms === state.interval) return; // already as fast or as slow as it goes
     state.interval = ms;
+    remember('speed', ms);
     if (state.playing) setPlaying(true); // restart the timer at the new speed
     requestDraw();
-  }
-
-  function faster() {
-    const t = state.interval;
-    if (t <= 5) return;
-    changeInterval(t - (t <= 50 ? 5 : t <= 100 ? 10 : 100));
-  }
-
-  function slower() {
-    const t = state.interval;
-    changeInterval(t + (t < 50 ? 5 : t < 100 ? 10 : 100));
   }
 
   function clearBoard() {
@@ -299,15 +289,15 @@
         trail: null,
         view: null,
         colors: null,
-        trails: true,
+        trails: false,
         generation: 0,
-        interval: START_INTERVAL,
+        interval: prefs.speed,
         playing: false,
         gridLines: false,
         wrap: false,
       };
       setTheme(prefs.theme);
-      setTrails(true);
+      setTrails(prefs.trails);
       setPlaying(false);
       setGridLines(false);
       setWrap(prefs.wrap);
@@ -378,8 +368,8 @@
     step: nextGeneration,
     clear: clearBoard,
     random: randomFill,
-    slower,
-    faster,
+    slower: () => changeInterval(Prefs.slower(state.interval)),
+    faster: () => changeInterval(Prefs.faster(state.interval)),
     zoomOut: () => zoom(0.75),
     zoomIn: () => zoom(1.5),
     gridLines: () => setGridLines(!state.gridLines),
@@ -388,7 +378,10 @@
       remember('wrap', state.wrap);
     },
     theme: () => showThemePanel($('themePanel').hidden),
-    trails: () => setTrails(!state.trails),
+    trails: () => {
+      setTrails(!state.trails);
+      remember('trails', state.trails);
+    },
     menu: openMenu,
   };
   Object.keys(actions).forEach((id) => {
