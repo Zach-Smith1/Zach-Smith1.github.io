@@ -4,6 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const Life = require('./life.js');
 const Prefs = require('./prefs.js');
+const Patterns = require('./patterns.js');
 
 const GLIDER = ['.O.', '..O', 'OOO'];
 const LWSS = ['.O..O', 'O....', 'O...O', 'OOOO.'];
@@ -265,6 +266,198 @@ test('every theme button on the page can be remembered', () => {
   const html = fs.readFileSync(`${__dirname}/../gameoflife.html`, 'utf8');
   const choices = [...html.matchAll(/data-theme-choice="(\w+)"/g)].map((match) => match[1]);
   assert.deepStrictEqual(choices, Prefs.THEMES);
+});
+
+// ---------- the Random button's pattern list ----------
+
+// Known facts about each pattern, from the LifeWiki: cells = live cells as stored,
+// period and (dx, dy) = how far it has moved after one period (y grows downward).
+const FACTS = {
+  pulsar: { cells: 48, period: 3, move: [0, 0] },
+  pentadecathlon: { cells: 12, period: 15, move: [0, 0] },
+  '112p51': { cells: 112, period: 51, move: [0, 0] },
+  glider: { cells: 5, period: 4, move: [1, 1] },
+  lwss: { cells: 9, period: 4, move: [-2, 0] },
+  mwss: { cells: 11, period: 4, move: [-2, 0] },
+  hwss: { cells: 13, period: 4, move: [-2, 0] },
+  copperhead: { cells: 28, period: 10, move: [0, -1] },
+  '10-engine-cordership': { cells: 212, period: 96, move: [-8, -8] },
+  'r-pentomino': { cells: 5, settles: 1103, finalCells: 116 },
+  acorn: { cells: 7, settles: 5206, finalCells: 633 },
+  diehard: { cells: 7, settles: 130, finalCells: 0 },
+  'pi-heptomino': { cells: 7, settles: 173, finalCells: 55 },
+  'gosper-glider-gun': { cells: 36, period: 30, gliderEvery: 30 },
+  'puffer-train': { cells: 44, period: 128, move: [0, -64], growsBy: 26 },
+  'blinker-puffer': { cells: 37, period: 8, move: [-4, 0], growsBy: 3 },
+};
+const key = (x, y) => `${x},${y}`;
+const cellSet = (grid) => new Set(live(grid));
+const centred = (parsed, size) => {
+  const grid = Life.createGrid(size, size);
+  Patterns.place(grid, parsed, Math.floor((size - parsed.cols) / 2), Math.floor((size - parsed.rows) / 2));
+  return grid;
+};
+const shiftSet = (set, dx, dy) => new Set([...set].map((k) => {
+  const [x, y] = k.split(',').map(Number);
+  return key(x + dx, y + dy);
+}));
+const sameSet = (a, b) => a.size === b.size && [...a].every((k) => b.has(k));
+const advance = (grid, n) => { for (let i = 0; i < n; i++) grid = Life.step(grid, false); return grid; };
+
+test('the pattern list has every pattern asked for, each once, with a name and group', () => {
+  const ids = Patterns.ALL.map((p) => p.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+  assert.deepStrictEqual(ids.slice().sort(), Object.keys(FACTS).sort());
+  for (const id of ['112p51', '10-engine-cordership', 'r-pentomino', 'puffer-train', 'lwss', 'pulsar',
+    'glider', 'gosper-glider-gun', 'acorn', 'pentadecathlon']) assert.ok(Patterns.byId(id), id);
+  assert.deepStrictEqual(Patterns.GROUPS.map((g) => g.title),
+    ['Oscillators', 'Spaceships', 'Methuselahs', 'Guns and puffers']);
+  for (const p of Patterns.ALL) assert.ok(p.name && p.note && p.rle, p.id);
+});
+
+test('every pattern reads correctly: size matches its header, cell count is the known one', () => {
+  assert.deepStrictEqual(Patterns.parse('#C comment\nx = 3, y = 2, rule = B3/S23\n2o$ob2o!').cells,
+    [[0, 0], [1, 0], [0, 1], [2, 1], [3, 1]]); // $ starts a new row; a bare "o" is one cell
+  assert.deepStrictEqual(Patterns.parse('x = 4, y = 3, rule = B3/S23\no2$3bo!').cells, [[0, 0], [3, 2]]);
+  assert.throws(() => Patterns.parse('x = 1, y = 1\nz!'));
+  assert.throws(() => Patterns.parse('o!'), /size/);
+  for (const p of Patterns.ALL) {
+    const parsed = Patterns.parse(p.rle);
+    assert.ok(/rule = (B3\/S23|b3\/s23|23\/3)\s/i.test(p.rle), `${p.id} is a Life pattern`);
+    assert.strictEqual(parsed.cells.length, FACTS[p.id].cells, `${p.id} cells`);
+    assert.strictEqual(new Set(parsed.cells.map(([x, y]) => key(x, y))).size, parsed.cells.length, `${p.id} no repeats`);
+    const xs = parsed.cells.map((c) => c[0]);
+    const ys = parsed.cells.map((c) => c[1]);
+    assert.deepStrictEqual([Math.min(...xs), Math.min(...ys)], [0, 0], `${p.id} touches the top-left`);
+    assert.deepStrictEqual([Math.max(...xs) + 1, Math.max(...ys) + 1], [parsed.cols, parsed.rows], `${p.id} bounding box`);
+  }
+});
+
+test('oscillators come back after exactly their period, and never sooner', () => {
+  for (const id of ['pulsar', 'pentadecathlon', '112p51']) {
+    const { period } = FACTS[id];
+    let grid = centred(Patterns.parse(Patterns.byId(id).rle), 90);
+    const start = cellSet(grid);
+    for (let gen = 1; gen < period; gen++) {
+      grid = Life.step(grid, false);
+      assert.ok(!sameSet(cellSet(grid), start), `${id} repeats too early, at ${gen}`);
+    }
+    grid = Life.step(grid, false);
+    assert.ok(sameSet(cellSet(grid), start), `${id} is back after ${period}`);
+    assert.ok(sameSet(cellSet(advance(grid, period)), start), `${id} again after a second period`);
+  }
+});
+
+test('spaceships repeat after their period, displaced by their known distance', () => {
+  for (const id of ['glider', 'lwss', 'mwss', 'hwss', 'copperhead', '10-engine-cordership']) {
+    const { period, move } = FACTS[id];
+    const size = id === '10-engine-cordership' ? 260 : 60;
+    let grid = centred(Patterns.parse(Patterns.byId(id).rle), size);
+    const start = cellSet(grid);
+    for (let gen = 1; gen < period; gen++) {
+      grid = Life.step(grid, false);
+      assert.strictEqual(Life.population(grid) > 0, true);
+      assert.ok(!sameSet(cellSet(grid), shiftSet(start, move[0], move[1])), `${id} early, at ${gen}`);
+    }
+    grid = Life.step(grid, false);
+    assert.ok(sameSet(cellSet(grid), shiftSet(start, move[0], move[1])), `${id} moved ${move} in ${period}`);
+    grid = advance(grid, period);
+    assert.ok(sameSet(cellSet(grid), shiftSet(start, 2 * move[0], 2 * move[1])), `${id} keeps going`);
+  }
+});
+
+test('the Gosper gun fires one glider every 30 generations, and the gun itself is unchanged', () => {
+  let grid = centred(Patterns.parse(Patterns.byId('gosper-glider-gun').rle), 170);
+  const gun = cellSet(grid);
+  for (let shot = 1; shot <= 4; shot++) {
+    grid = advance(grid, 30);
+    assert.strictEqual(Life.population(grid), 36 + 5 * shot, `after ${30 * shot} generations`);
+    assert.ok([...gun].every((k) => cellSet(grid).has(k)), `gun is back after ${30 * shot} generations`);
+  }
+});
+
+test('puffers keep their engine and leave a steady trail behind', () => {
+  for (const id of ['puffer-train', 'blinker-puffer']) {
+    const { period, move, growsBy, cells } = FACTS[id];
+    const parsed = Patterns.parse(Patterns.byId(id).rle);
+    let grid = centred(parsed, id === 'puffer-train' ? 420 : 220);
+    const start = cellSet(grid);
+    const edge = (set) => {
+      const pts = [...set].map((k) => k.split(',').map(Number));
+      return move[1] ? Math.min(...pts.map((c) => c[1])) : Math.min(...pts.map((c) => c[0]));
+    };
+    const first = edge(start);
+    const pops = [];
+    for (let n = 1; n <= 3; n++) {
+      grid = advance(grid, period);
+      const now = cellSet(grid);
+      pops.push(now.size);
+      // the front has moved on by one period's distance, every time...
+      assert.strictEqual(edge(now), first + (move[1] || move[0]) * n, `${id} front after ${n} periods`);
+      // ...and the starting pattern, moved along, is all still there.
+      assert.ok([...shiftSet(start, move[0] * n, move[1] * n)].every((k) => now.has(k)), `${id} body after ${n}`);
+    }
+    assert.strictEqual(pops[2] - pops[1], growsBy, `${id} trail growth`);
+    assert.strictEqual(pops[1] - pops[0], growsBy, `${id} trail growth`);
+    assert.ok(pops[0] > cells);
+  }
+});
+
+// Independent, sparse reference (a set of live cells) so the long runs stay quick.
+function population(parsed, generations) {
+  let alive = new Set(parsed.cells.map(([x, y]) => (x + 3000) * 100000 + (y + 3000)));
+  const sizes = [alive.size];
+  for (let gen = 1; gen <= generations; gen++) {
+    const counts = new Map();
+    for (const k of alive) {
+      const x = Math.floor(k / 100000);
+      const y = k % 100000;
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (dx || dy) counts.set(k + dx * 100000 + dy, (counts.get(k + dx * 100000 + dy) || 0) + 1);
+        }
+      }
+    }
+    const next = new Set();
+    counts.forEach((n, k) => { if (n === 3 || (n === 2 && alive.has(k))) next.add(k); });
+    alive = next;
+    sizes.push(alive.size);
+  }
+  return sizes;
+}
+
+test('methuselahs settle after their known number of generations, at their known size', () => {
+  for (const id of ['diehard', 'pi-heptomino', 'r-pentomino', 'acorn']) {
+    const { settles, finalCells } = FACTS[id];
+    const sizes = population(Patterns.parse(Patterns.byId(id).rle), settles + 120);
+    assert.ok(sizes.slice(settles, settles + 20).every((n) => n === finalCells), `${id} is at ${finalCells} from ${settles}`);
+    assert.notStrictEqual(sizes[settles - 1], finalCells, `${id} not settled one generation sooner`);
+  }
+  // The grid engine agrees with the sparse reference where it is cheap to compare.
+  const parsed = Patterns.parse(Patterns.byId('diehard').rle);
+  const sizes = population(parsed, 130);
+  let grid = centred(parsed, 160);
+  for (let gen = 1; gen <= 130; gen++) {
+    grid = Life.step(grid, false);
+    assert.strictEqual(Life.population(grid), sizes[gen], `diehard generation ${gen}`);
+  }
+});
+
+test('every pattern can be placed in the middle of a board and keeps its shape', () => {
+  for (const p of Patterns.ALL) {
+    const parsed = Patterns.parse(p.rle);
+    const grid = Life.createGrid(parsed.cols + 11, parsed.rows + 7);
+    Patterns.place(grid, parsed, 5, 3);
+    assert.strictEqual(Life.population(grid), parsed.cells.length, p.id);
+    parsed.cells.forEach(([x, y]) => assert.strictEqual(grid.cells[(3 + y) * grid.cols + 5 + x], 1, p.id));
+  }
+  // Cells that do not fit are dropped instead of wrapping round or throwing.
+  const small = Life.createGrid(4, 4);
+  Patterns.place(small, Patterns.parse(Patterns.byId('pulsar').rle), -3, -3);
+  assert.ok(Life.population(small) > 0 && Life.population(small) < 48);
+  const html = fs.readFileSync(`${__dirname}/../gameoflife.html`, 'utf8');
+  assert.ok(/id="patternPanel"/.test(html) && /aria-controls="patternPanel"/.test(html), 'the panel is wired to the Random button');
+  assert.ok(/patterns\.js\?v=\d+/.test(html), 'the page loads patterns.js');
 });
 
 console.log(`${passed} tests passed`);

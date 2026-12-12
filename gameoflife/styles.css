@@ -333,6 +333,65 @@ button:disabled { cursor: default; }
 .swatch i:nth-child(3) { grid-area: 3 / 1 / 4 / 4; }
 .trails { justify-content: center; }
 
+/* ---------- pattern panel (the Random button) ---------- */
+
+.panel.patterns {
+  width: min(440px, calc(100% - 16px));
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.group-title {
+  margin: 8px 4px 2px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.patterns .group-title:first-child { margin-top: 2px; }
+.patterns .choice { min-width: 0; padding: 5px 8px; }
+.patterns .choice:hover { background: var(--raised-hover); border-color: var(--line-hover); }
+.choice.wide { grid-column: 1 / -1; }
+.choice .text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.choice .name { overflow-wrap: anywhere; }
+.choice .note { color: var(--muted); font-size: 11px; }
+/* a tiny picture of the pattern, in the colors of the current theme */
+.preview {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 6px;
+  background: var(--board);
+  color: var(--cell);
+}
+.preview .icon { width: 18px; height: 18px; }
+canvas.preview { padding: 0; }
+
+/* a short message over the top of the board */
+.notice {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 4;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 7px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line-hover);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
 /* wider screens and landscape phones: one row, grouped */
 @media (min-width: 640px) {
   .toolbar { width: auto; max-width: 100%; display: flex; justify-content: center; gap: 12px; }
@@ -372,6 +431,7 @@ button:disabled { cursor: default; }
   .menu-button.quiet { margin-top: 0; }
   .panel { width: min(420px, calc(100% - 16px)); }
   .choices { grid-template-columns: repeat(3, 1fr); }
+  .panel.patterns { width: min(560px, calc(100% - 16px)); }
 }
 
 /* ---------- instructions / about ---------- */

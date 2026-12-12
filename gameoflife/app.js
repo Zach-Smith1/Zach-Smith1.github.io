@@ -157,6 +157,48 @@
     requestDraw();
   }
 
+  // Replaces the board with a classic pattern in the middle of what is visible.
+  // If it would not fit, the board zooms out until it does (never in, so the
+  // player's own zoom is kept for small patterns).
+  function loadPattern(pattern) {
+    if (!state.view) return;
+    const parsed = parsedPatterns[pattern.id];
+    const room = 2; // empty cells to leave around it
+    const fits = Math.min(
+      board.clientWidth / (parsed.cols + 2 * room),
+      board.clientHeight / (parsed.rows + 2 * room)
+    );
+    let notice = '';
+    if (fits < state.cell) {
+      state.cell = Math.max(MIN_CELL, fits);
+      layout();
+      notice = `Zoomed out to fit the ${pattern.name}.`;
+    }
+    const { view, grid } = state;
+    if (view.cols < parsed.cols || view.rows < parsed.rows) {
+      notice = `The ${pattern.name} is bigger than the screen even fully zoomed out, so only its middle is in view.`;
+    }
+    state.generation = 0;
+    grid.cells.fill(0);
+    state.trail.cells.fill(0);
+    Patterns.place(
+      grid,
+      parsed,
+      view.x + Math.floor((view.cols - parsed.cols) / 2),
+      view.y + Math.floor((view.rows - parsed.rows) / 2)
+    );
+    showNotice(notice);
+    requestDraw();
+  }
+
+  let noticeTimer = null;
+  function showNotice(text) {
+    clearTimeout(noticeTimer);
+    $('notice').textContent = text;
+    $('notice').hidden = !text;
+    if (text) noticeTimer = setTimeout(() => { $('notice').hidden = true; }, 5000);
+  }
+
   function zoom(factor) {
     const cell = state.cell * factor;
     if (cell > MAX_CELL || cell < MIN_CELL) return;
@@ -203,10 +245,98 @@
     requestDraw();
   }
 
-  function showThemePanel(open) {
-    $('themePanel').hidden = !open;
-    $('theme').setAttribute('aria-expanded', String(open));
-    if (open) document.querySelector('[data-theme-choice][aria-pressed="true"]').focus();
+  // The two pop-ups over the bar. Opening one closes the other.
+  const PANELS = {
+    theme: { panel: 'themePanel', button: 'theme' },
+    patterns: { panel: 'patternPanel', button: 'random' },
+  };
+  const openPanel = () => Object.keys(PANELS).find((name) => !$(PANELS[name].panel).hidden);
+
+  function showPanel(name, open) {
+    Object.keys(PANELS).forEach((key) => {
+      const on = open && key === name;
+      $(PANELS[key].panel).hidden = !on;
+      $(PANELS[key].button).setAttribute('aria-expanded', String(on));
+    });
+    if (!open) return;
+    if (name === 'theme') {
+      document.querySelector('[data-theme-choice][aria-pressed="true"]').focus();
+      return;
+    }
+    // Long list: it scrolls inside the space above the bar instead of covering the bar.
+    const panel = $('patternPanel');
+    panel.style.maxHeight = Math.max(160, board.clientHeight - 16) + 'px';
+    panel.scrollTop = 0;
+    drawPreviews();
+    panel.querySelector('.choice').focus();
+  }
+
+  // ---------- the list of patterns ----------
+
+  const parsedPatterns = {};
+  Patterns.ALL.forEach((pattern) => { parsedPatterns[pattern.id] = Patterns.parse(pattern.rle); });
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function choiceButton(id, name, note, picture, wide) {
+    const button = element('button', 'choice' + (wide ? ' wide' : ''));
+    button.type = 'button';
+    button.dataset.pattern = id;
+    const text = element('span', 'text');
+    text.append(element('span', 'name', name), element('span', 'note', note));
+    button.append(picture, text);
+    return button;
+  }
+
+  function buildPatternPanel() {
+    const panel = $('patternPanel');
+    const dice = element('span', 'preview');
+    dice.setAttribute('aria-hidden', 'true');
+    dice.innerHTML = '<svg class="icon"><use href="#i-random"></use></svg>';
+    const random = choiceButton('random', 'Random fill', 'A scattering over the whole board', dice, true);
+    const first = element('div', 'choices');
+    first.append(random);
+    panel.append(first);
+    Patterns.GROUPS.forEach((group) => {
+      const title = element('p', 'group-title', group.title);
+      title.id = 'group-' + group.id;
+      const list = element('div', 'choices');
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-labelledby', title.id);
+      group.patterns.forEach((pattern) => {
+        const preview = element('canvas', 'preview');
+        preview.width = 64;
+        preview.height = 64;
+        preview.setAttribute('aria-hidden', 'true');
+        const button = choiceButton(pattern.id, pattern.name, pattern.note, preview, false);
+        if (pattern.by) button.title = `${pattern.name}, found by ${pattern.by}`;
+        list.append(button);
+      });
+      panel.append(title, list);
+    });
+  }
+
+  // Each picture fits the pattern into the small box; the big ones become a
+  // faint blur, which still shows their shape.
+  function drawPreviews() {
+    if (!state || !state.colors) return;
+    $('patternPanel').querySelectorAll('canvas.preview').forEach((canvas) => {
+      const parsed = parsedPatterns[canvas.closest('[data-pattern]').dataset.pattern];
+      const box = canvas.width - 8;
+      let size = Math.min(box / parsed.cols, box / parsed.rows);
+      size = size >= 2 ? Math.min(8, Math.floor(size)) : size;
+      const g = canvas.getContext('2d');
+      g.clearRect(0, 0, canvas.width, canvas.height);
+      g.fillStyle = state.colors.cell;
+      const left = (canvas.width - parsed.cols * size) / 2;
+      const top = (canvas.height - parsed.rows * size) / 2;
+      parsed.cells.forEach(([x, y]) => g.fillRect(left + x * size, top + y * size, Math.max(size, 1), Math.max(size, 1)));
+    });
   }
 
   // Called for the player's own choices only.
@@ -248,9 +378,9 @@
   canvas.addEventListener('pointerdown', (event) => {
     if (!state || !state.view || event.button !== 0 || pointer) return;
     event.preventDefault();
-    // A tap on the board while the theme panel is open only closes the panel.
-    if (!$('themePanel').hidden) {
-      showThemePanel(false);
+    // A tap on the board while a panel is open only closes the panel.
+    if (openPanel()) {
+      showPanel(null, false);
       return;
     }
     const at = cellAt(event);
@@ -306,7 +436,8 @@
 
   function openMenu() {
     setPlaying(false);
-    showThemePanel(false);
+    showPanel(null, false);
+    showNotice('');
     document.querySelector('meta[name="theme-color"]').content = '#000000';
     state = null;
     pointer = null;
@@ -345,15 +476,26 @@
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (!$('modal').hidden) closeModal();
-    if (!$('themePanel').hidden) {
-      showThemePanel(false);
-      $('theme').focus();
+    const open = openPanel();
+    if (open) {
+      showPanel(null, false);
+      $(PANELS[open].button).focus();
     }
   });
-  // Pressing anything else outside the theme panel closes it.
+  // Pressing anything else outside an open panel closes it.
   document.addEventListener('pointerdown', (event) => {
-    if ($('themePanel').hidden || event.target === canvas) return;
-    if (!event.target.closest('#themePanel, #theme')) showThemePanel(false);
+    const open = openPanel();
+    if (!open || event.target === canvas) return;
+    if (!event.target.closest(`#${PANELS[open].panel}, #${PANELS[open].button}`)) showPanel(null, false);
+  });
+  buildPatternPanel();
+  $('patternPanel').addEventListener('click', (event) => {
+    const choice = event.target.closest('[data-pattern]');
+    if (!choice || !state) return;
+    showPanel(null, false);
+    $('random').focus();
+    if (choice.dataset.pattern === 'random') randomFill();
+    else loadPattern(Patterns.byId(choice.dataset.pattern));
   });
   document.querySelectorAll('[data-theme-choice]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -367,7 +509,7 @@
     play: () => setPlaying(!state.playing),
     step: nextGeneration,
     clear: clearBoard,
-    random: randomFill,
+    random: () => showPanel('patterns', openPanel() !== 'patterns'),
     slower: () => changeInterval(Prefs.slower(state.interval)),
     faster: () => changeInterval(Prefs.faster(state.interval)),
     zoomOut: () => zoom(0.75),
@@ -377,7 +519,7 @@
       setWrap(!state.wrap);
       remember('wrap', state.wrap);
     },
-    theme: () => showThemePanel($('themePanel').hidden),
+    theme: () => showPanel('theme', openPanel() !== 'theme'),
     trails: () => {
       setTrails(!state.trails);
       remember('trails', state.trails);
