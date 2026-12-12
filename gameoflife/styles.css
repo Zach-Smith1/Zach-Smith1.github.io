@@ -333,7 +333,7 @@ button:disabled { cursor: default; }
 .swatch i:nth-child(3) { grid-area: 3 / 1 / 4 / 4; }
 .trails { justify-content: center; }
 
-/* ---------- pattern panel (the Random button) ---------- */
+/* ---------- pattern panel (the Patterns button) ---------- */
 
 .panel.patterns {
   width: min(440px, calc(100% - 16px));

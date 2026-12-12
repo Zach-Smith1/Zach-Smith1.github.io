@@ -268,7 +268,7 @@ test('every theme button on the page can be remembered', () => {
   assert.deepStrictEqual(choices, Prefs.THEMES);
 });
 
-// ---------- the Random button's pattern list ----------
+// ---------- the Patterns button's pattern list ----------
 
 // Known facts about each pattern, from the LifeWiki: cells = live cells as stored,
 // period and (dx, dy) = how far it has moved after one period (y grows downward).
@@ -456,7 +456,7 @@ test('every pattern can be placed in the middle of a board and keeps its shape',
   Patterns.place(small, Patterns.parse(Patterns.byId('pulsar').rle), -3, -3);
   assert.ok(Life.population(small) > 0 && Life.population(small) < 48);
   const html = fs.readFileSync(`${__dirname}/../gameoflife.html`, 'utf8');
-  assert.ok(/id="patternPanel"/.test(html) && /aria-controls="patternPanel"/.test(html), 'the panel is wired to the Random button');
+  assert.ok(/id="patternPanel"/.test(html) && /aria-controls="patternPanel"/.test(html), 'the panel is wired to the Patterns button');
   assert.ok(/patterns\.js\?v=\d+/.test(html), 'the page loads patterns.js');
 });
 

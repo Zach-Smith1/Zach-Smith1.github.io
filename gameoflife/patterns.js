@@ -1,4 +1,4 @@
-// The classic patterns offered by the Random button, and a reader for the RLE
+// The classic patterns offered by the Patterns button, and a reader for the RLE
 // text they are stored in. No DOM in here, so it can be tested with plain Node:
 // `node gameoflife/life.test.js`.
 //
